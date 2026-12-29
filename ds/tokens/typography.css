@@ -1,0 +1,10 @@
+:root{
+--font-display:'Prompt','Sarabun',sans-serif;
+--font-body:'Sarabun','Inter',sans-serif;
+--font-numeric:'Inter','Sarabun',sans-serif;
+--text-xs:12px;--text-sm:14px;--text-base:16px;--text-md:18px;--text-lg:20px;--text-xl:24px;--text-2xl:28px;--text-3xl:36px;--text-4xl:48px;
+--leading-tight:1.2;--leading-normal:1.5;--leading-relaxed:1.7;
+--weight-regular:400;--weight-medium:500;--weight-semibold:600;--weight-bold:700;
+}
+body{font-family:var(--font-body);color:var(--text-primary)}
+h1,h2,h3,h4,.font-display{font-family:var(--font-display)}

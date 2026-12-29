@@ -1,0 +1,9 @@
+@import 'tokens/fonts.css';
+@import 'tokens/colors.css';
+@import 'tokens/typography.css';
+@import 'tokens/spacing.css';
+@import 'tokens/radius.css';
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface-page)}
+a{color:var(--brand-primary)}
+a:hover{color:var(--brand-primary-hover)}
