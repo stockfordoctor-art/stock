@@ -245,7 +245,7 @@
         </div>
         <div style="font-family:var(--font-display);font-weight:700;font-size:13px;line-height:1.4;color:#fff">พัสดุถูกต้องวันนี้<br>ไม่ปวดหัววันข้างหน้า</div>
       </div>
-      <div style="padding:8px 20px 0;text-align:center;font-family:var(--font-numeric);font-size:11px;color:rgba(255,255,255,0.75)">v0.0.04</div>
+      <div style="padding:8px 20px 0;text-align:center;font-family:var(--font-numeric);font-size:11px;color:rgba(255,255,255,0.75)">v0.0.05</div>
     </sc-if>
   </div>
 
@@ -1027,6 +1027,7 @@
               </sc-if>
               <sc-if value="{{ showRegHeadBtn }}" hint-placeholder-val="{{ false }}"><div onClick="{{ toggleRegForm }}" role="button" title="ลงทะเบียนรายการใหม่" aria-label="ลงทะเบียนรายการใหม่" style="width:40px;height:40px;box-sizing:border-box;flex-shrink:0;border-radius:10px;background:var(--brand-primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:400;line-height:1;cursor:pointer;box-shadow:var(--shadow-sm)">+</div></sc-if>
             </div>
+            <sc-if value="{{ canCopyReg }}" hint-placeholder-val="{{ false }}"><div><button type="button" onClick="{{ openCopyHere }}" style="border:1px solid var(--brand-primary);border-radius:10px;min-height:44px;padding:0 16px;background:var(--surface-card);color:var(--brand-primary);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer">คัดลอกรายการจากสาขาอื่น</button></div></sc-if>
             <sc-if value="{{ regFound }}" hint-placeholder-val="{{ false }}">
               <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--status-success-strong)"><x-import component-from-global-scope="DesignSystem_c47d05.Icon" hint-size="14px,14px" name="circle-check" size="{{ 14 }}" color="var(--status-success-strong)"></x-import>บาร์โค้ดนี้ลงทะเบียนแล้ว</div>
             </sc-if>
@@ -1104,7 +1105,7 @@
               </div>
             </sc-if>
             <sc-if value="{{ noRegistryRows }}" hint-placeholder-val="{{ false }}">
-              <div style="padding:32px 0;text-align:center;color:var(--text-muted);font-size:var(--text-sm)">ยังไม่มีรายการที่ลงทะเบียน</div>
+              <div style="padding:32px 0;text-align:center;color:var(--text-muted);font-size:var(--text-sm)">สาขานี้ยังไม่มีรายการ — ลงทะเบียนใหม่ หรือคัดลอกจากสาขาอื่น</div>
             </sc-if>
           </div>
         </div>
@@ -1755,17 +1756,31 @@
 
             <div style="position:relative">
               <x-import component-from-global-scope="DesignSystem_c47d05.Input" hint-size="100%,60px" label="{{ tfNameFieldLabel }}" icon="search" placeholder="พิมพ์ค้นหาชื่อรายการ..." value="{{ tfSearchText }}" onChange="{{ onTfSearchChange }}" onFocus="{{ onTfSearchFocus }}"></x-import>
-              <sc-if value="{{ tfSuggestOpen }}" hint-placeholder-val="{{ false }}">
-                <div style="position:absolute;top:100%;left:0;right:0;margin-top:4px;background:var(--surface-card);border-radius:var(--radius-md);box-shadow:var(--shadow-lg);z-index:15;max-height:220px;overflow:auto">
-                  <sc-for list="{{ tfSuggestions }}" as="opt" hint-placeholder-count="2">
-                    <div onClick="{{ opt.onPick }}" style="padding:10px 14px;font-size:var(--text-sm);color:var(--text-primary);cursor:pointer;border-bottom:1px solid var(--border-subtle)">{{ opt.label }}</div>
+            </div>
+            <sc-if value="{{ tfNeedDest }}" hint-placeholder-val="{{ false }}"><div style="padding:14px 12px;border-radius:10px;background:var(--surface-sunken);font-size:14px;color:var(--text-secondary)">เลือกสาขาปลายทางก่อน แล้วระบบจะแสดงสินค้าที่โอนได้</div></sc-if>
+            <sc-if value="{{ tfListOpen }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-direction:column;border:1px solid var(--border-subtle);border-radius:12px;overflow:hidden">
+                <div style="padding:10px 12px;background:var(--surface-sunken);font-size:14px;font-weight:600;color:var(--text-primary)">{{ tfListTitle }}</div>
+                <div style="max-height:340px;overflow-y:auto;display:flex;flex-direction:column">
+                  <sc-if value="{{ tfListEmpty }}" hint-placeholder-val="{{ '' }}"><div style="padding:20px 12px;text-align:center;font-size:14px;color:var(--text-muted)">{{ tfListEmpty }}</div></sc-if>
+                  <sc-for list="{{ tfList }}" as="r" hint-placeholder-count="3">
+                    <button type="button" onClick="{{ r.onPick }}" style="border:none;border-top:1px solid var(--border-subtle);background:var(--surface-card);min-height:56px;padding:8px 12px;display:flex;align-items:center;gap:10px;text-align:left;font-family:inherit;cursor:pointer">
+                      <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600;color:var(--text-primary);overflow-wrap:anywhere">{{ r.name }}</span><span style="font-size:12px;color:var(--text-muted);overflow-wrap:anywhere">{{ r.sub }}</span></span>
+                      <span style="font-family:var(--font-numeric);font-size:14px;font-weight:700;color:var(--brand-primary);white-space:nowrap">{{ r.have }}</span>
+                    </button>
                   </sc-for>
-                  <sc-if value="{{ tfNoSuggestions }}" hint-placeholder-val="{{ false }}">
-                    <div style="padding:10px 14px;font-size:var(--text-sm);color:var(--text-muted)">ไม่พบรายการที่ตรงกัน</div>
+                  <sc-if value="{{ tfHasBad }}" hint-placeholder-val="{{ false }}">
+                    <div style="padding:10px 12px 6px;border-top:1px solid var(--border-subtle);background:var(--surface-sunken);font-size:13px;font-weight:600;color:var(--text-secondary)">โอนไม่ได้ ({{ tfBadN }})</div>
+                    <sc-for list="{{ tfBad }}" as="r" hint-placeholder-count="1">
+                      <div style="padding:8px 12px;border-top:1px solid var(--border-subtle);display:flex;align-items:center;gap:10px;background:var(--surface-sunken)"><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;color:var(--text-secondary);overflow-wrap:anywhere">{{ r.name }}</span><span style="font-size:12px;color:var(--status-danger-strong);overflow-wrap:anywhere">{{ r.sub }}</span></span><span style="font-family:var(--font-numeric);font-size:14px;color:var(--text-muted);white-space:nowrap">{{ r.have }}</span></div>
+                    </sc-for>
                   </sc-if>
                 </div>
-              </sc-if>
-            </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ tfPicked }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:2px solid var(--brand-primary);background:var(--brand-primary-subtle)"><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:700;color:var(--text-primary);overflow-wrap:anywhere">{{ tfPickedName }}</span><span style="font-size:12px;color:var(--text-secondary);overflow-wrap:anywhere">{{ tfPickedInfo }}</span></span><button type="button" onClick="{{ tfRepick }}" style="border:none;background:transparent;min-height:44px;padding:0 6px;font-family:inherit;font-size:14px;font-weight:600;color:var(--brand-primary);cursor:pointer;white-space:nowrap">เลือกใหม่</button></div>
+            </sc-if>
             <div style="display:flex;gap:8px;align-items:flex-end">
               <x-import component-from-global-scope="DesignSystem_c47d05.Input" hint-size="100%,60px" label="สแกนบาร์โค้ด (1D / 2D / Data Matrix)" id="tf-barcode-input" icon="scan" placeholder="รองรับเครื่องยิงบาร์โค้ด USB/บลูทูธ หรือกล้องมือถือ" value="{{ tfBarcode }}" onChange="{{ onTfBarcodeChange }}" style="{{ flexStyle }}"></x-import>
               <x-import component-from-global-scope="DesignSystem_c47d05.IconButton" hint-size="60px,60px" icon="scan" label="คลิกเพื่อสแกนบาร์โค้ด" variant="secondary" onClick="{{ focusTfBarcode }}"></x-import>
@@ -2440,12 +2455,39 @@
       <div onClick="{{ onSheetRetry }}" title="{{ sheetTitle }}" style="{{ sheetStripStyle }}">
         <span style="{{ sheetDotStyle }}"></span>
         <span>{{ sheetStripLabel }}</span>
-        <span style="opacity:0.6;font-family:var(--font-numeric);font-size:11px;font-weight:500">v0.0.04</span>
+        <span style="opacity:0.6;font-family:var(--font-numeric);font-size:11px;font-weight:500">v0.0.05</span>
         <button type="button" onClick="{{ doLogoutStop }}" style="border:none;background:transparent;font-family:inherit;font-size:12px;font-weight:700;color:var(--brand-primary);padding:4px 6px;cursor:pointer;text-decoration:underline">ออกจากระบบ</button>
       </div>
     </sc-if>
   </div>
 
+  </sc-if>
+
+  <sc-if value="{{ copyOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;z-index:400;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))">
+      <div role="dialog" aria-modal="true" aria-label="{{ copyTitle }}" style="margin:auto;background:var(--surface-card);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);max-width:560px;width:100%;max-height:100%;display:flex;flex-direction:column;overflow:hidden">
+        <div style="padding:16px 16px 12px;display:flex;flex-direction:column;gap:10px;flex-shrink:0">
+          <h3 style="font-family:var(--font-display);font-size:18px;margin:0;color:var(--text-primary)">{{ copyTitle }}</h3>
+          <span style="font-size:13px;line-height:1.5;color:var(--text-muted)">คัดลอกชื่อ หน่วย หมวดหมู่ บาร์โค้ด และจุดสั่งซื้อ · ยอดเริ่มที่ 0 · แก้ทีหลังได้โดยไม่กระทบสาขาเดิม</span>
+          <div role="group" aria-label="คัดลอกจากสาขา" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span style="font-size:14px;font-weight:600;color:var(--text-secondary)">จากสาขา</span><sc-for list="{{ copyTabs }}" as="b" hint-placeholder-count="2"><button type="button" onClick="{{ b.onClick }}" aria-pressed="{{ b.on }}" style="{{ b.style }}">{{ b.name }}</button></sc-for></div>
+          <x-import component-from-global-scope="DesignSystem_c47d05.Input" hint-size="100%,44px" icon="search" placeholder="ค้นหาชื่อรายการ" name="keep-copy-q" auto-complete="off" value="{{ copyQ }}" onChange="{{ onCopyQ }}"></x-import>
+          <sc-if value="{{ copyHasFree }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ copyAll }}" style="align-self:flex-start;border:none;background:transparent;min-height:36px;padding:0;color:var(--brand-primary);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer">{{ copyAllLabel }}</button></sc-if>
+        </div>
+        <div style="flex:1 1 auto;min-height:120px;overflow-y:auto;-webkit-overflow-scrolling:touch">
+          <sc-if value="{{ copyEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:28px 16px;text-align:center;font-size:14px;color:var(--text-muted)">ไม่พบรายการที่ตรงกัน</div></sc-if>
+          <sc-for list="{{ copyRows }}" as="o" hint-placeholder-count="4">
+            <div onClick="{{ o.onToggle }}" role="checkbox" aria-checked="{{ o.aria }}" aria-label="{{ o.name }}" style="{{ o.style }}">
+              <span style="{{ o.box }}"><sc-if value="{{ o.on }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="DesignSystem_c47d05.Icon" hint-size="14px,14px" name="check" size="{{ 14 }}" color="#fff"></x-import></sc-if></span>
+              <span style="min-width:0;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600;color:var(--text-primary);overflow-wrap:anywhere">{{ o.name }}</span><span style="font-size:12px;color:var(--text-muted);overflow-wrap:anywhere">{{ o.sub }}</span></span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="padding:12px 16px;display:flex;gap:8px;border-top:1px solid var(--border-subtle);flex-shrink:0">
+          <button type="button" onClick="{{ closeCopy }}" style="border:1px solid var(--border-default);border-radius:10px;min-height:48px;padding:0 18px;background:var(--surface-card);color:var(--text-primary);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer">{{ copyCloseLabel }}</button>
+          <button type="button" onClick="{{ submitCopy }}" disabled="{{ copyBtnOff }}" style="{{ copyBtnStyle }}">{{ copyBtnLabel }}</button>
+        </div>
+      </div>
+    </div>
   </sc-if>
 
   <sc-if value="{{ cameraOpen }}" hint-placeholder-val="{{ false }}">
@@ -2718,10 +2760,10 @@
             <x-import component-from-global-scope="DesignSystem_c47d05.IconButton" hint-size="44px,44px" icon="scan" label="คลิกเพื่อยิงบาร์โค้ด" variant="secondary" onClick="{{ focusEBarcode }}"></x-import>
             <x-import component-from-global-scope="DesignSystem_c47d05.IconButton" hint-size="44px,44px" icon="camera" label="สแกนด้วยกล้องมือถือ" variant="secondary" onClick="{{ openCameraE }}"></x-import>
           </div>
-          <span style="font-size:11px;color:var(--text-muted)">ยิง/สแกนแล้วเพิ่มให้อัตโนมัติ · ลบที่ผูกผิดด้วย ✕ แล้วกด "บันทึกการแก้ไข" · ใช้กับรายการนี้ทุกล็อต/ทุกสาขา</span>
+          <span style="font-size:11px;color:var(--text-muted)">ยิง/สแกนแล้วเพิ่มให้อัตโนมัติ · ลบที่ผูกผิดด้วย ✕ แล้วกด "บันทึกการแก้ไข" · ใช้กับรายการนี้ทุกล็อตในสาขานี้</span>
         </div>
         <sc-if value="{{ eIsRegistry }}" hint-placeholder-val="{{ false }}">
-          <div style="font-size:var(--text-xs);color:var(--text-muted)">การแก้ไขนี้จะมีผลกับข้อมูลรายการนี้ในทุกสาขา</div>
+          <div style="font-size:var(--text-xs);color:var(--text-muted)">การแก้ไขนี้มีผลเฉพาะสาขานี้ สาขาอื่นไม่เปลี่ยน</div>
         </sc-if>
         <x-import component-from-global-scope="DesignSystem_c47d05.Button" hint-size="100%,44px" variant="primary" onClick="{{ submitEdit }}">บันทึกการแก้ไข</x-import>
         <sc-if value="{{ eCanDelete }}" hint-placeholder-val="{{ false }}">
@@ -2781,7 +2823,7 @@ class Component extends DCLogic {
     ajItemId: '', ajSearchText: '', ajSuggestOpen: false, ajBarcode: '', ajQty: '', ajDir: 'increase', ajNote: '', ajError: '',
     tfSourceBranch: 'main', tfSearchText: '', tfSuggestOpen: false, tfItemId: '', tfQty: '', tfError: '',
     lotNotice: null, tfPreferLotId: '', dPreferLotId: '', dCart: [], uNewName: '', uNewUser: '', uNewPw: '', uEditId: '', uShow: false, session: null, loginUser: '', loginPw: '', loginShow: false, loginError: '', authMode: 'login', authBusy: false, setupName: '', setupCode: '', people: [], pinOk: false, pinInput: '', pinError: '', pplNewName: '', tfBarcode: '',
-    regSortKey: 'name', regThaiFirst: false, regCatDesc: false, dTemplates: [], dTemplateSelect: '', opsTab: 0, stockCounts: [], locations: [], regPage: 'items', cnGroupBy: 'loc', cnStage: 'home', cnActive: '', cnCounter: '', cnFilter: 'all', cnQ: '', cnNote: '', cnOpenHist: '', ajManual: false,
+    regSortKey: 'name', regThaiFirst: false, regCatDesc: false, dTemplates: [], dTemplateSelect: '', opsTab: 0, stockCounts: [], locations: [], regPage: 'items', copyTo: '', copySrc: '', copyPick: {}, copyQ: '', cnGroupBy: 'loc', cnStage: 'home', cnActive: '', cnCounter: '', cnFilter: 'all', cnQ: '', cnNote: '', cnOpenHist: '', ajManual: false,
     repItemId: '', repSearchText: '', repSuggestOpen: false, repStart: this.fyRange().start, repEnd: this.fyRange().end, repCategoryFilter: '',
     detailItemId: '', alertTab: 0, orderStatus: {}, pendingOrderStatus: {}, orderQty: {}, orderConfirmedQty: {}, reportModalOpen: false, reportLowText: '', reportExpiringText: '', lowStockAlert: null,
     cameraOpen: false, cameraTarget: null, cameraManualCode: '', cameraShape: '1d',
@@ -3074,7 +3116,7 @@ class Component extends DCLogic {
     };
     document.addEventListener('keydown', this.onScanKey, true);
     // demo บน canvas (ต่อฐานข้อมูลไม่ได้): เริ่มว่างเหมือนระบบจริง เหลือแต่สิทธิการใช้งาน
-    if (this.inCanvas()) this.setState({ ...this.demoData(), currentBranch: 'all', branchBeforeForce: null, orderStatus: {}, pendingOrderStatus: {}, orderQty: {}, orderConfirmedQty: {}, orderHistory: [], dTemplates: [] });
+    if (this.inCanvas()) this.setState({ currentBranch: 'all', branchBeforeForce: null, ...this.demoData() });
     else this.setState(this.EMPTY_DATA);
     this.fixMissingCategories();
     this.loadFromSheet();
@@ -3127,15 +3169,15 @@ class Component extends DCLogic {
   openDetail = (item) => this.setState({ detailItemId: item.id });
   closeDetail = () => this.setState({ detailItemId: '' });
 
-  openEdit = (item, isRegistry) => this.setState({
+  openEdit = (item, isRegistry) => { item = this.rawItem(item); this.setState({
     // แยกชื่อหลัก / ขนาด·สี·ยี่ห้อ กลับเป็น 2 ช่องตามที่ลงทะเบียนไว้ (ใช้ baseName ที่บันทึกตอนลงทะเบียน)
     ...(() => { const b = String(item.baseName || '').trim(); const n = String(item.name || ''); return b && n !== b && n.toLowerCase().startsWith(b.toLowerCase() + ' ') ? { eName: n.slice(0, b.length), eVariant: n.slice(b.length).trim() } : { eName: n, eVariant: '' }; })(),
     editItemId: item.id, eType: item.type,
     eCategory: this.catNames().includes(item.category) ? item.category
-      : ((this.state.items.find(i => i.name === item.name && this.catNames().includes(i.category)) || {}).category || this.catNames()[0]),
+      : ((this.state.items.find(i => i.name === item.name && i.branch === item.branch && this.catNames().includes(i.category)) || {}).category || this.catNames()[0]),
     eSubcategory: item.subcategory || '', eExpReq: this.expReqOf(item),
     eUnit: item.unit, eQty: String(item.qty),
-    eReorder: String(this.round2(Number((this.state.items.find(i => i.name === item.name && i.branch === 'main') || (item.branch === 'main' ? item : { reorder: 0 })).reorder) || 0)),
+    eReorder: String(this.round2(Number(item.reorder) || 0)),
     ...(() => {
       const v = this.getPcuReorder(item.name);
       const r = item.hasSubunit ? Number(item.subUnitRatio) || 0 : 0;
@@ -3150,8 +3192,8 @@ class Component extends DCLogic {
     eHasSubunit: !!item.hasSubunit, eSubUnit: item.subUnit || '', eSubUnitRatio: item.subUnitRatio ? String(item.subUnitRatio) : '',
     detailItemId: '', eIsRegistry: !!isRegistry, eOrigName: item.name,
     eBarcodeInput: '', eBarcodeMoved: [],
-    eBarcodes: [...new Set(this.state.items.filter(i => i.name === item.name).flatMap(i => i.barcodes || []).filter(Boolean))],
-  });
+    eBarcodes: [...new Set(this.state.items.filter(i => i.name === item.name && i.branch === item.branch).flatMap(i => i.barcodes || []).filter(Boolean))],
+  }); };
   onEBarcodeInputChange = (e) => {
     const code = this.normScan(e.target.value);
     this.setState({ eBarcodeInput: code });
@@ -3169,9 +3211,10 @@ class Component extends DCLogic {
     if (!p.gtin && (p.lot || p.expiry)) { this.askAlert('บาร์โค้ดนี้มีแค่ล็อต/วันหมดอายุ ไม่ใช่รหัสสินค้า — กรุณาสแกนบาร์โค้ดอีกแท่งหนึ่ง'); return; }
     const same = (b) => b === p.raw || this.parseBarcode(b).key === p.key;
     if ((s.eBarcodes || []).some(same)) { this.setState({ eBarcodeInput: '', toast: 'บาร์โค้ดนี้ผูกกับรายการนี้อยู่แล้ว' }); return; }
-    const otherBound = s.items.find(i => i.name !== s.eOrigName && (i.barcodes || []).some(same));
+    const eBrc = (s.items.find(i => i.id === s.editItemId) || {}).branch || 'main';
+    const otherBound = s.items.find(i => i.branch === eBrc && i.name !== s.eOrigName && (i.barcodes || []).some(same));
     if (!otherBound) this.setState({ toast: 'เพิ่มบาร์โค้ดแล้ว — กด "บันทึกการแก้ไข" เพื่อยืนยัน' });
-    const other = s.items.find(i => i.name !== s.eOrigName && (i.barcodes || []).some(same));
+    const other = s.items.find(i => i.branch === eBrc && i.name !== s.eOrigName && (i.barcodes || []).some(same));
     if (other && !await this.askConfirm(`บาร์โค้ดนี้ผูกกับ "${other.name}" อยู่\n\nย้ายมาผูกกับรายการนี้แทนหรือไม่? (จะถูกลบออกจาก "${other.name}" เมื่อกดบันทึก)`)) return;
     this.setState(st => ({ eBarcodes: [...(st.eBarcodes || []), p.key], eBarcodeInput: '', eBarcodeMoved: other ? [...(st.eBarcodeMoved || []), p.key] : (st.eBarcodeMoved || []) }));
   };
@@ -3257,7 +3300,7 @@ class Component extends DCLogic {
     out._ordScope = mk;
     return out;
   }
-  ordConf = (name, br) => { const s = this.state; const m = s.currentBranch === 'all' ? ((s._ord || {})[this.trueBr(br)] || {}).orderConfirmedQty || {} : s.orderConfirmedQty; return Number(m[name]) || 0; };
+  ordConf = (name, br) => { name = this.rawNm(name); const s = this.state; const m = s.currentBranch === 'all' ? ((s._ord || {})[this.trueBr(br)] || {}).orderConfirmedQty || {} : s.orderConfirmedQty; return Number(m[name]) || 0; };
   ordScope = (i, br) => br ? i.branch === br : this.state.currentBranch === 'all' || i.branch === 'main';
   setBranchTo = async (id) => { const n = this.cnPendingN(); if (n && (await this.askLeaveCount(n))) return; if (this.state.view === 'count') this.resetDispenseHome(); this.setBranchGo(id); };
   setBranchGo = (id) => this.setState(s => ({ currentBranch: 'main', activeBr: id, branchBeforeForce: null, opsTab: 0, tfDest: '', ...this.resetOpsSelections }));
@@ -3310,6 +3353,97 @@ class Component extends DCLogic {
     if (['ทั้งหมด', 'สาขาอื่น'].includes(name) || this.liveBr().some(b => b.id !== skip && b.name.toLowerCase() === name.toLowerCase())) { this.askAlert(`มีชื่อ "${name}" อยู่แล้ว — กรุณาใช้ชื่ออื่น`); return ''; }
     return name;
   };
+  // ===== ทะเบียนแยกของแต่ละสาขา: รายการหนึ่ง = ชื่อ + สาขา · แก้/ปิด/ลบ มีผลเฉพาะสาขานั้น =====
+  // ชื่อสาขาในประโยค: เว้นวรรคเมื่อเป็นภาษาอังกฤษ/ตัวเลข
+  brS = (b) => { const n = this.brLbl(b); return (/^[\x21-\x7e]/.test(n) ? ' ' : '') + n + (/[\x21-\x7e]$/.test(n) ? ' ' : ''); };
+  nmKey = (n) => String(n || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  brItems = (s = this.state) => s.currentBranch === 'all' ? s.items : s.items.filter(i => i.branch === 'main');
+  rawItem = (it) => (it && this.state.items.find(i => i.id === it.id)) || it;
+  rawNm = (n) => (this._unalias && this._unalias.get(n)) || n;
+  txDestName = (t) => t.destName || t.name;
+  // หน้าแรก/รายงาน: ชื่อเดียวกันแต่คนละหน่วยในต่างสาขา → ต่อท้ายด้วยหน่วย ไม่ให้เอายอดคนละหน่วยมารวมกัน
+  viewState = () => {
+    const s = this.state, all = s.currentBranch === 'all';
+    if (!all && s.view !== 'report') return this.viewTx(s);
+    const c = this._vs; if (c && c.items === s.items && c.tx === s.transactions && c.all === all && c.view === s.view && c.src === s) return c.out;
+    const u = new Map(); s.items.forEach(i => { const k = i.branch + '|' + i.name; if (!u.has(k)) u.set(k, String(i.unit || '').trim()); });
+    const by = new Map(); s.items.forEach(i => { if (!by.has(i.name)) by.set(i.name, new Set()); by.get(i.name).add(String(i.unit || '').trim()); });
+    const clash = new Set([...by.entries()].filter(([, v]) => v.size > 1).map(([n]) => n));
+    this._unalias = new Map();
+    let out = s;
+    if (clash.size && (s.view === 'list' || s.view === 'report')) {
+      const al = (n, b) => { b = b || 'main'; if (!clash.has(n)) return n; const un = u.get(b + '|' + n); if (un === undefined || (!all && un === u.get('main|' + n))) return n; const a = `${n} (${un || 'ไม่ระบุหน่วย'})`; this._unalias.set(a, n); return a; };
+      out = { ...s, items: s.items.map(i => { const n = al(i.name, i.branch); return n === i.name ? i : { ...i, name: n }; }),
+        transactions: s.transactions.map(t => { const n = al(t.name, t.branch); if (t.dir !== 'transfer') return n === t.name ? t : { ...t, name: n }; const d = al(this.txDestName(t), t.destBranch); return n === t.name && d === this.txDestName(t) ? t : { ...t, name: n, destName: d }; }) };
+    }
+    if (!all) out = this.viewTx({ ...out, items: [...out.items.filter(i => i.branch === 'main'), ...out.items.filter(i => i.branch !== 'main')] });
+    this._vs = { items: s.items, tx: s.transactions, all, view: s.view, src: s, out };
+    return out;
+  };
+  // ของที่รับโอนเข้าสาขานี้ → ใช้ชื่อตามทะเบียนของสาขานี้
+  viewTx = (s) => s.currentBranch !== 'all' && s.transactions.some(t => t.destName && t.destBranch === 'main') ? { ...s, transactions: s.transactions.map(t => t.destName && t.destBranch === 'main' ? { ...t, srcName: t.name, name: t.destName } : t) } : s;
+  // รายการที่โอนได้: ของที่มียอดในสาขานี้ เทียบกับทะเบียนของสาขาปลายทาง
+  tfCheck = (name, dest, s = this.state) => {
+    const src = s.items.find(i => i.name === name && i.branch === 'main' && !i.disabled); if (!src || !dest) return { ok: false, why: '' };
+    const rows = s.items.filter(i => i.branch === dest && this.nmKey(i.name) === this.nmKey(name));
+    if (!rows.length) return { ok: true, isNew: true, rows };
+    const reg = rows.find(i => !i.disabled);
+    if (!reg) return { ok: false, rows, why: `${this.brS(dest)}ปิดการใช้งานรายการนี้ไว้` };
+    if (String(reg.unit || '').trim() !== String(src.unit || '').trim()) return { ok: false, rows, why: `หน่วยไม่ตรงกัน — ${this.brS(dest)}ใช้ "${reg.unit || '-'}"` };
+    return { ok: true, rows, reg, qty: this.round2(rows.reduce((a, i) => a + (Number(i.qty) || 0), 0)) };
+  };
+  tfListVals = () => {
+    const s = this.state, dest = this.tfDestId(), sel = s.items.find(i => i.id === s.tfItemId);
+    const off = { tfListOpen: false, tfList: [], tfBad: [], tfBadN: 0, tfHasBad: false, tfListEmpty: '', tfListTitle: '', tfPicked: false, tfNeedDest: false };
+    if (s.view !== 'dispense' || s.opsTab !== 1) return off;
+    if (sel) { const c = this.tfCheck(sel.name, dest); return { ...off, tfPicked: true, tfPickedName: sel.name, tfPickedInfo: !dest ? '' : c.isNew ? `${this.brS(dest)}ยังไม่มีรายการนี้ ระบบจะลงทะเบียนให้` : c.ok ? `${this.brS(dest)}มีอยู่ ${this.formatQtyDual(c.reg, c.qty)}` : c.why, tfRepick: () => this.setState({ tfItemId: '', tfSearchText: '', tfQty: '', tfPreferLotId: '', lotNotice: null, tfError: '' }) }; }
+    if (!dest) return { ...off, tfNeedDest: this.tfDests().length > 1 };
+    const q = this.nmKey(s.tfSearchText), by = new Map();
+    s.items.forEach(i => { if (i.branch !== 'main' || i.disabled || !(Number(i.qty) > 0)) return; const g = by.get(i.name) || { item: i, qty: 0 }; g.qty += Number(i.qty) || 0; by.set(i.name, g); });
+    const rows = [...by.entries()].filter(([n]) => !q || this.nmKey(n).includes(q)).sort((a, b) => this.compareNames(a[0], b[0], false)).map(([n, g]) => { const c = this.tfCheck(n, dest); return { key: n, name: n, ok: c.ok, have: this.formatQtyDual(g.item, this.round2(g.qty)), sub: c.isNew ? `${this.brS(dest)}ยังไม่มี · จะลงทะเบียนให้` : c.ok ? `${this.brS(dest)}มีอยู่ ${this.formatQtyDual(c.reg, c.qty)}` : c.why, onPick: () => this.pickTfExisting(g.item) }; });
+    const good = rows.filter(x => x.ok), bad = rows.filter(x => !x.ok);
+    return { ...off, tfListOpen: true, tfList: good, tfBad: bad, tfHasBad: bad.length > 0, tfBadN: bad.length, tfListTitle: `สินค้าที่โอนให้${this.brS(dest)}ได้ (${good.length})`, tfListEmpty: good.length ? '' : q ? 'ไม่พบรายการที่ตรงกัน' : by.size ? 'ไม่มีรายการที่โอนได้' : 'สาขานี้ยังไม่มีของคงเหลือ' };
+  };
+  // ===== คัดลอกรายการทะเบียนจากสาขาอื่น (ไม่รวมยอด ล็อต จุดวาง และประวัติ) =====
+  brCode = (id) => id === this.trueBr('main') ? 'main' : id;
+  copySources = (to) => this.liveBr().filter(b => b.id !== to && this.state.items.some(i => i.branch === this.brCode(b.id) && !i.disabled));
+  openCopy = (to) => { const src = this.copySources(to); if (!src.length) { this.askAlert('ยังไม่มีสาขาอื่นที่มีรายการให้คัดลอก'); return; } this.setState({ copyTo: to, copySrc: src[0].id, copyPick: {}, copyQ: '' }); };
+  closeCopy = () => this.setState({ copyTo: '', copyPick: {}, copyQ: '' });
+  submitCopy = () => {
+    const s0 = this.state, pick = s0.copyPick || {}, to = s0.copyTo, name = this.brS(to); if (!to || !Object.keys(pick).length) return;
+    let n = 0;
+    this.setState(s => {
+      const code = this.brCode(to), have = new Set(s.items.filter(i => i.branch === code).map(i => this.nmKey(i.name))), add = [];
+      Object.entries(pick).forEach(([k, src]) => {
+        const c = this.brCode(src), rows = s.items.filter(i => i.branch === c && !i.disabled && this.nmKey(i.name) === k), rep = rows[0];
+        if (!rep || have.has(k)) return; have.add(k);
+        add.push({ ...rep, id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), branch: code, lot: '—', qty: 0, expiry: null, everReceived: false, disabled: false, loc: '', reorder: Math.max(0, ...rows.map(i => Number(i.reorder) || 0)), barcodes: [...new Set(rows.flatMap(i => i.barcodes || []))], useState: null, snoozeUntil: null, snoozeQty: null, snoozeTx: null });
+      });
+      n = add.length;
+      return { items: [...s.items, ...add], copyTo: '', copyPick: {}, copyQ: '', toast: `คัดลอก ${n} รายการให้${name}แล้ว`.replace(/ +/g, ' ') };
+    });
+  };
+  copyVals = () => {
+    const s = this.state, to = s.copyTo, here = this.trueBr('main');
+    const base = { copyOpen: false, copyRows: [], copyTabs: [], canCopyReg: s.view === 'registry' && s.currentBranch !== 'all' && this.copySources(here).length > 0, openCopyHere: () => this.openCopy(here) };
+    if (!to) return base;
+    const src = s.copySrc, pick = s.copyPick || {}, q = this.nmKey(s.copyQ), have = new Set(s.items.filter(i => i.branch === this.brCode(to)).map(i => this.nmKey(i.name)));
+    const by = new Map(); s.items.forEach(i => { if (i.branch !== this.brCode(src) || i.disabled) return; const k = this.nmKey(i.name), g = by.get(k); if (g) g.re = Math.max(g.re, Number(i.reorder) || 0); else by.set(k, { i, re: Number(i.reorder) || 0 }); });
+    const all = [...by.entries()].filter(([k]) => !q || k.includes(q)).sort((a, b) => String(a[1].i.category || '').localeCompare(String(b[1].i.category || ''), 'th') || this.compareNames(a[1].i.name, b[1].i.name, false));
+    const set = (fn) => this.setState(p => { const c = { ...(p.copyPick || {}) }; fn(c); return { copyPick: c }; });
+    const free = all.filter(([k]) => !have.has(k) && (!pick[k] || pick[k] === src)).map(([k]) => k), allOn = free.length > 0 && free.every(k => pick[k]), n = Object.keys(pick).length;
+    const tone = this.brTone(to);
+    return { ...base, copyOpen: true, copyTitle: `คัดลอกรายการให้${this.brS(to)}`.trim(), copyQ: s.copyQ || '', onCopyQ: (e) => this.setState({ copyQ: e.target.value }), closeCopy: this.closeCopy, submitCopy: this.submitCopy,
+      copyCloseLabel: this.brItemsN(to) ? 'ยกเลิก' : 'ข้ามไปก่อน', copyBtnLabel: n ? `คัดลอก ${n} รายการ` : 'เลือกรายการก่อน', copyBtnOff: !n,
+      copyBtnStyle: { flex: 1, border: 'none', borderRadius: '10px', minHeight: '48px', fontFamily: 'inherit', fontSize: '15px', fontWeight: 700, cursor: n ? 'pointer' : 'default', background: n ? tone.c : 'var(--surface-sunken)', color: n ? '#fff' : 'var(--text-muted)' },
+      copyTabs: this.copySources(to).map(b => { const on = b.id === src, m = Object.values(pick).filter(x => x === b.id).length, c = this.brTone(b.id); return { key: b.id, name: b.name + (m ? ` (${m})` : ''), on: String(on), onClick: () => this.setState({ copySrc: b.id, copyQ: '' }), style: { minHeight: '40px', padding: '0 16px', borderRadius: '999px', fontFamily: 'inherit', fontSize: '14px', fontWeight: 600, cursor: 'pointer', border: '1px solid ' + (on ? c.c : 'var(--border-default)'), background: on ? c.c : 'var(--surface-card)', color: on ? '#fff' : 'var(--text-secondary)' } }; }),
+      copyEmpty: all.length === 0, copyHasFree: free.length > 0, copyAllLabel: allOn ? 'ไม่เลือกทั้งหมด' : `เลือกทั้งหมด (${free.length})`, copyAll: () => set(c => free.forEach(k => { if (allOn) delete c[k]; else c[k] = src; })),
+      copyRows: all.map(([k, g]) => { const dup = have.has(k), other = !dup && pick[k] && pick[k] !== src, on = pick[k] === src, off = dup || other;
+        return { key: k, name: g.i.name, aria: String(!!on), sub: dup ? 'มีในทะเบียนแล้ว' : other ? `เลือกจาก${this.brS(pick[k])}แล้ว` : `${g.i.category || '—'} · จุดสั่งซื้อ ${this.round2(g.re)} ${g.i.unit || ''}`, on, onToggle: off ? () => {} : () => set(c => { if (c[k]) delete c[k]; else c[k] = src; }),
+          style: { display: 'flex', alignItems: 'center', gap: '12px', minHeight: '54px', padding: '6px 16px', borderTop: '1px solid var(--border-subtle)', cursor: off ? 'default' : 'pointer', opacity: off ? 0.55 : 1 },
+          box: { width: '22px', height: '22px', borderRadius: '6px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box', border: '2px solid ' + (on ? tone.c : 'var(--border-strong, #A8A196)'), background: on ? tone.c : off ? 'var(--surface-sunken)' : 'transparent' } }; }) };
+  };
+  brItemsN = (id) => this.state.items.filter(i => i.branch === this.brCode(id)).length;
   addBranch = async () => {
     if (!this.requireAdmin()) return;
     if (this.liveBr().length >= this.BR_COLORS.length) { this.askAlert(`มีครบ ${this.BR_COLORS.length} สาขาแล้ว — สีถูกใช้หมด ต้องลบสาขาเดิมก่อน`); return; }
@@ -3319,13 +3453,11 @@ class Component extends DCLogic {
     if (!(await this.requireAdminPin(`เพิ่มสาขา "${name}"`))) return;
     const id = 'b' + Date.now();
     this.setState(s => {
-      // ทะเบียนรายการใช้ร่วมกันทุกสาขา → สาขาใหม่ได้รายการเดิมครบ ยอด 0
-      const seen = new Map();
-      s.items.forEach(i => { if (!i.disabled && (!seen.has(i.name) || (i.branch === 'main' && seen.get(i.name).branch !== 'main'))) seen.set(i.name, i); });
-      const rows = [...seen.values()].map((i, k) => ({ ...i, id: `${id}_${k}`, branch: id, lot: '—', qty: 0, expiry: null, everReceived: false, loc: '', useState: null, snoozeUntil: null, snoozeQty: null, snoozeTx: null }));
-      return { branches: [...s.branches, { id, name, color }], items: [...s.items, ...rows], brNewName: '', brNewColor: '', toast: `เพิ่มสาขา "${name}" แล้ว` };
+      // สาขาใหม่เริ่มจากทะเบียนว่าง
+      return { branches: [...s.branches, { id, name, color }], brNewName: '', brNewColor: '', toast: `เพิ่มสาขา "${name}" แล้ว — ลงทะเบียนรายการได้ที่เมนูทะเบียนรายการ` };
     });
     this.clearFormDom('input[name="keep-branch"]');
+    if (this.copySources(id).length) this.openCopy(id); // เลือกคัดลอกทะเบียนจากสาขาอื่นต่อได้เลย หรือข้ามไปก่อน
   };
   renameBranch = async (id) => {
     if (!this.requireAdmin()) return;
@@ -3369,6 +3501,7 @@ class Component extends DCLogic {
   };
   // ค่าว่างของทุกฟอร์ม (รับเข้า / จ่ายออก / ปรับยอด / ตัดจ่าย PCU)
   fullFormReset = {
+    copyTo: '', copyPick: {}, copyQ: '',
     rExistingId: '', rSearchText: '', rSuggestOpen: false, rBarcode: '', rQty: '', rUnitMode: 'main', rLot: '', rExpiry: '', rDate: '', dDate: '', rSource: 'hospital', rSourceOther: '', rScanNotice: null, dScanNotice: null,
     dItemId: '', dSearchText: '', dSuggestOpen: false, dBarcode: '', dQty: '', dUnitMode: 'main', dNote: '', dError: '', dCart: [], lotNotice: null, tfPreferLotId: '', dPreferLotId: '', regQ: '',
     ajItemId: '', ajSearchText: '', ajSuggestOpen: false, ajBarcode: '', ajQty: '', ajUnitMode: 'main', ajDir: 'increase', ajNote: '', ajError: '',
@@ -3409,6 +3542,8 @@ class Component extends DCLogic {
   onTfSearchChange = (e) => this.setState({ tfSearchText: e.target.value, tfItemId: '', tfSuggestOpen: true, tfError: '' });
   onTfSearchFocus = () => this.setState({ tfSuggestOpen: true });
   pickTfExisting = (item) => {
+    const dst = this.tfDestId(), chk0 = dst ? this.tfCheck(item.name, dst) : null;
+    if (chk0 && !chk0.ok) { this.askAlert(`โอน "${item.name}" ไม่ได้\n${chk0.why}`); return; }
     const lots = this.state.items.filter(i => i.name === item.name && i.branch === item.branch && i.qty > 0 && !i.disabled)
       .slice().sort((a, b) => (a.expiry ? new Date(a.expiry) : new Date('9999-12-31')) - (b.expiry ? new Date(b.expiry) : new Date('9999-12-31')));
     const fefoLot = lots[0] || item;
@@ -3431,28 +3566,102 @@ class Component extends DCLogic {
   // ข้อมูลตัวอย่าง — ใช้เฉพาะหน้าเดโมบน canvas (inCanvas) เท่านั้น แอปจริงไม่เรียก
   DEMO_PCU_LOCS = [];
   // เริ่มว่าง: เหลือเฉพาะทะเบียนรายการ (ยอด 0) กับผู้ใช้/รายชื่อในหน้าสิทธิการใช้งาน
+  // ===== ข้อมูลจำลองสำหรับเดโม: 3 สาขา ย้อนหลังประมาณ 5 เดือนนับจากวันนี้ · ยอดคงเหลือคำนวณจากประวัติทุกบรรทัด =====
+  // ===== ข้อมูลจำลองสำหรับเดโม: 3 สาขา ย้อนหลังประมาณ 5 เดือนนับจากวันนี้ · ยอดคงเหลือคำนวณจากประวัติทุกบรรทัด =====
+  // ===== ข้อมูลจำลองสำหรับเดโม: 3 สาขา ย้อนหลังประมาณ 5 เดือนนับจากวันนี้ · ยอดคงเหลือคำนวณจากประวัติทุกบรรทัด =====
+  // ===== ข้อมูลจำลองสำหรับเดโม: 3 สาขา ย้อนหลังประมาณ 5 เดือนนับจากวันนี้ · ยอดคงเหลือคำนวณจากประวัติทุกบรรทัด =====
   demoData = () => {
+    const C = ['เวชภัณฑ์มิใช่ยา', 'วัสดุทางการแพทย์', 'วัสดุสำนักงาน'];
+    // ชื่อ, หน่วย, หมวด, หมวดย่อย, หน่วยย่อย, อัตรา, ใช้ต่อสัปดาห์ [รพ., PCU, คลินิก] (null = ไม่ได้ลงทะเบียน), จุดวาง
     const P = [
-      ['Composite A2', 'หลอด', 'เวชภัณฑ์มิใช่ยา', 'Oper', 2, '', 0],
-      ['Bonding agent', 'ขวด', 'เวชภัณฑ์มิใช่ยา', 'Oper', 1, '', 0],
-      ['เข็มฉีดยา G27 ยาว', 'กล่อง', 'เวชภัณฑ์มิใช่ยา', '', 1, 'ชิ้น', 100],
-      ['ยาชา Lidocaine 2%', 'กล่อง', 'เวชภัณฑ์มิใช่ยา', '', 2, 'หลอด', 50],
-      ['Bur กรอฟัน round', 'กล่อง', 'เวชภัณฑ์มิใช่ยา', 'Bur', 1, 'ตัว', 5],
-      ['ถุงมือยาง ไซซ์ M', 'กล่อง', 'วัสดุทางการแพทย์', '', 3, 'ชิ้น', 100],
-      ['ผ้าก๊อซ 2x2', 'ห่อ', 'วัสดุทางการแพทย์', '', 5, '', 0],
-      ['แก้วน้ำกระดาษ', 'แถว', 'วัสดุทางการแพทย์', '', 4, '', 0],
-      ['กระดาษ A4', 'รีม', 'วัสดุสำนักงาน', '', 2, '', 0],
-      ['ปากกาลูกลื่น', 'ด้าม', 'วัสดุสำนักงาน', '', 5, '', 0],
+      ['Composite A2', 'หลอด', 0, 'Oper', '', 0, [2, 1, 1], 'ตู้ A · ชั้นบน'],
+      ['Composite A3', 'หลอด', 0, 'Oper', '', 0, [.3, .5, null], 'ตู้ A · ชั้นบน'],
+      ['Temporary cement', 'หลอด', 0, 'Oper', '', 0, [.3, null, null], 'ตู้ A · ชั้นบน'],
+      ['Bonding agent', 'ขวด', 0, 'Oper', '', 0, [.7, .4, .3], 'ตู้ A · ชั้นบน'],
+      ['Etching gel', 'หลอด', 0, 'Oper', '', 0, [1, .5, .4], 'ตู้ A · ชั้นบน'],
+      ['Fluoride varnish', 'หลอด', 0, '', '', 0, [.3, 1, null], 'ตู้เย็น'],
+      ['Sealant', 'หลอด', 0, 'Oper', '', 0, [.6, .8, null], 'ตู้เย็น'],
+      ['เข็มฉีดยา G27 ยาว', 'กล่อง', 0, '', 'ชิ้น', 100, [2, 1, .7], 'ตู้ A · ชั้นล่าง'],
+      ['เข็มฉีดยา G30 สั้น', 'กล่อง', 0, '', 'ชิ้น', 100, [1, .7, null], 'ตู้ A · ชั้นล่าง'],
+      ['ยาชา Lidocaine 2%', 'กล่อง', 0, '', 'หลอด', 50, [3, 1.5, 1], 'ตู้ A · ชั้นล่าง'],
+      ['Bur กรอฟัน round', 'กล่อง', 0, 'Bur', 'ตัว', 5, [1, .5, .4], 'ตู้ A · ชั้นล่าง'],
+      ['น้ำยาบ้วนปาก Chlorhexidine', 'ขวด', 0, '', '', 0, [2, .4, 1], 'ตู้ B · ช่อง 01'],
+      ['ถุงมือยาง ไซซ์ S', 'กล่อง', 1, '', 'ชิ้น', 100, [5, 2, 1], 'ตู้ B · ช่อง 01'],
+      ['ถุงมือยาง ไซซ์ M', 'กล่อง', 1, '', 'ชิ้น', 100, [7, 3, 2], 'ตู้ B · ช่อง 01'],
+      ['หน้ากากอนามัย', 'กล่อง', 1, '', 'ชิ้น', 50, [6, 3, 2], 'ตู้ B · ช่อง 01'],
+      ['ผ้าก๊อซ 2x2', 'ห่อ', 1, '', '', 0, [8, 4, 2], 'ตู้ B · ช่อง 02'],
+      ['สำลีก้อน', 'ห่อ', 1, '', '', 0, [4, 2, 1], 'ตู้ B · ช่อง 02'],
+      ['แก้วน้ำกระดาษ', 'แถว', 1, '', '', 0, [6, 3, 40], 'ตู้ B · ช่อง 02'],
+      ['ที่ดูดน้ำลาย', 'ห่อ', 1, '', '', 0, [3, 2, 1], 'ตู้ B · ช่อง 02'],
+      ['ซองนึ่ง 3 นิ้ว', 'ม้วน', 1, '', '', 0, [1, .5, .3], 'ตู้ D'],
+      ['กระดาษ A4', 'รีม', 2, '', '', 0, [3, 1, 1], 'ห้องพัสดุ'],
+      ['ปากกาลูกลื่น', 'ด้าม', 2, '', '', 0, [4, 2, null], 'ห้องพัสดุ'],
+      ['แฟ้มประวัติผู้ป่วย', 'เล่ม', 2, '', '', 0, [15, 8, 6], 'ห้องพัสดุ'],
     ];
-    const LOCS = ['ตู้ A ชั้นบน', 'ตู้ A ชั้นล่าง', 'ตู้ B · ช่อง 01', 'ตู้ B · ช่อง 02', 'ตู้ C', 'ตู้เย็น'];
-    const items = P.flatMap(([name, unit, category, subcategory, reorder, subUnit, ratio], k) => ['main', 'sub'].map((branch) => ({
-      id: `demo_n${k}_${branch}`, name, type: 'medicine', unit, branch, max: 100, expReq: category === 'เวชภัณฑ์มิใช่ยา', category, subcategory,
-      reorder: branch === 'main' ? reorder * 3 : reorder, reorderPcu: reorder, hasSubunit: !!subUnit, subUnit, subUnitRatio: ratio, barcodes: [], disabled: false,
-      lot: '—', qty: 0, expiry: null, everReceived: false, loc: branch === 'sub' ? LOCS[k % LOCS.length] : '' })));
+    const BR = ['b1', 'b2', 'b3'], WHO = [['สมศรี ใจดี', 'วิชัย มีสุข'], ['สมศรี ใจดี', 'ผู้ใช้ตัวอย่าง'], ['นภา รักงาน']];
+    const DAYS = 150, today = this.todayISO(), t0 = new Date(today + 'T12:00:00');
+    const iso = (d) => { const x = new Date(t0); x.setDate(x.getDate() + d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+    let seed = 20261; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+    // ของที่ตั้งใจให้เห็นในหน้าแจ้งเตือน: หยุดเติมก่อนวันนี้กี่วัน / ล็อตที่ใกล้หมดอายุหรือหมดอายุ
+    const STOP = { 'b1|ถุงมือยาง ไซซ์ M': 60, 'b1|กระดาษ A4': 60, 'b1|ที่ดูดน้ำลาย': 55, 'b2|ผ้าก๊อซ 2x2': 35, 'b2|หน้ากากอนามัย': 35, 'b2|ยาชา Lidocaine 2%': 45, 'b3|หน้ากากอนามัย': 40, 'b3|เข็มฉีดยา G27 ยาว': 60 };
+    // ยอดต่ำสุดที่เหลือไว้ให้เห็นเป็น "ใกล้หมด" (ไม่ใส่ = ใช้จนหมด)
+    const KEEP = { 'b1|ถุงมือยาง ไซซ์ M': 14, 'b1|กระดาษ A4': 4, 'b1|ที่ดูดน้ำลาย': 7, 'b2|ผ้าก๊อซ 2x2': 2, 'b2|หน้ากากอนามัย': 3, 'b3|หน้ากากอนามัย': 1, 'b1|Fluoride varnish': 4, 'b1|Temporary cement': 2, 'b1|Sealant': 4 };
+    const EXP = { 'b1|Fluoride varnish': 48, 'b1|Temporary cement': -5, 'b1|Sealant': 110 };
+    const items = [], tx = []; let n = 0, lotNo = 100;
+    const key = (b, name) => b + '|' + name, reg = {}, unitOf = (b, p) => b === 'b3' && p[0] === 'แก้วน้ำกระดาษ' ? 'ใบ' : p[1];
+    P.forEach((p, k) => BR.forEach((b, j) => {
+      const w = p[6][j]; if (w === null) return;
+      const need = j ? w : p[6].reduce((a, x, q) => a + (q && (p[0] === 'แก้วน้ำกระดาษ' && q === 2) ? 0 : x || 0), 0);
+      const reorder = Math.max(1, Math.round(need * (j ? 1.5 : 2)));
+      const base = { name: p[0], type: 'medicine', unit: unitOf(b, p), branch: b, max: 100, expReq: p[2] === 0, category: C[p[2]], subcategory: p[3], reorder, hasSubunit: !!p[4], subUnit: p[4], subUnitRatio: p[5], barcodes: b === 'b1' ? [String(8850000000000 + k * 137 + 11).padStart(14, '0')] : [], disabled: false, loc: j === 1 ? p[7].replace('ห้องพัสดุ', 'ตู้เอกสาร') : j === 2 ? (p[2] === 2 ? 'เคาน์เตอร์' : 'ตู้ 1 · ' + (k % 2 ? 'ชั้นบน' : 'ชั้นล่าง')) : p[7] };
+      reg[key(b, p[0])] = { p, w, need, j, base, carry: rnd() * 0.8 };
+      items.push({ ...base, id: `demo_n${k}_${b}`, lot: '—', qty: 0, expiry: null, everReceived: false });
+    }));
+    const lots = (b, name) => items.filter(i => i.branch === b && i.name === name && i.qty > 0).sort((x, y) => String(x.expiry || '9999').localeCompare(String(y.expiry || '9999')));
+    const time = (h) => `${String(h + Math.floor(rnd() * 3)).padStart(2, '0')}:${String(Math.floor(rnd() * 60)).padStart(2, '0')}`;
+    const put = (d, o) => { const date = iso(d); tx.push({ id: 'demo_t' + (n++), ts: this.txTs(date), date, ...o }); };
+    const addLot = (b, name, lot, qty, expiry) => { const ex = items.find(i => i.branch === b && i.name === name && i.lot === lot); if (ex) { ex.qty = this.round2(ex.qty + qty); return; } items.unshift({ ...reg[key(b, name)].base, id: 'demo_l' + (n++), lot, qty, expiry, everReceived: true }); };
+    const take = (b, name, qty) => { const used = []; for (const l of lots(b, name)) { if (qty <= 0) break; const q = Math.min(l.qty, qty); l.qty = this.round2(l.qty - q); qty = this.round2(qty - q); used.push({ lot: l.lot, qty: q, expiry: l.expiry }); } return used; };
+    const lotTxt = (u) => u.map(x => `${x.lot}×${x.qty}`).join(', ');
+    const receive = (d, b, name, qty, expIn) => { const r = reg[key(b, name)], lot = (r.p[2] === 0 ? 'LT' : 'M') + iso(d).slice(2, 4) + iso(d).slice(5, 7) + '-' + (lotNo++), expiry = r.p[2] === 2 ? null : iso(expIn !== undefined ? expIn : d + 420 + Math.floor(rnd() * 400)); addLot(b, name, lot, qty, expiry); put(d, { time: time(9), dir: 'in', receivedBy: WHO[r.j][Math.floor(rnd() * WHO[r.j].length)], name, qty: this.formatQtyDecimal(r.base, qty), unit: '', lot, note: '', source: '', branch: b }); };
+    const stopped = (b, name, d) => STOP[key(b, name)] !== undefined && d > -STOP[key(b, name)];
+    const sum = (b, name) => this.round2(lots(b, name).reduce((a, i) => a + i.qty, 0));
+    const keys = Object.keys(reg); let counts = [];
+    const buys = (b, p) => b === 'b1' || unitOf(b, p) !== p[1];
+    for (let d = -DAYS; d <= 0; d++) {
+      const wd = new Date(iso(d) + 'T12:00:00').getDay(); if (wd === 0 || wd === 6) continue;
+      const k = d + DAYS;
+      keys.forEach((kk, q) => { const [b, name] = kk.split('|'), r = reg[kk]; if (!buys(b, r.p)) return; const slow = EXP[kk] !== undefined;
+        if (k < 7 && !r.opened) { r.opened = true; receive(d, b, name, Math.max(2, Math.ceil(r.need * (slow ? 24 : 6))), slow ? EXP[kk] : undefined); return; }
+        if (!slow && !stopped(b, name, d) && r.opened && k > 14 && wd === q % 5 + 1 && sum(b, name) <= r.need * 4) receive(d, b, name, Math.max(2, Math.ceil(r.need * 5))); });
+      // โอนจากโรงพยาบาลให้ PCU (อังคาร) และคลินิก (พฤหัส) ทุก 1 สัปดาห์เมื่อของเหลือน้อย
+      const j = wd === 2 ? 1 : wd === 4 ? 2 : 0;
+      if (j) P.forEach(p => { const b = BR[j], kk = key(b, p[0]), r = reg[kk]; if (!r || buys(b, p) || stopped(b, p[0], d)) return;
+        if (sum(b, p[0]) > r.w * 2.5) return;
+        const src = sum('b1', p[0]), qty = Math.min(src - (KEEP[key('b1', p[0])] || 0), Math.max(1, Math.ceil(r.w * 4))); if (qty < 1) return;
+        const u = take('b1', p[0], Math.floor(qty)); u.forEach(x => { addLot(b, p[0], x.lot, x.qty, x.expiry); });
+        put(d, { time: time(13), dir: 'transfer', name: p[0], qty: this.formatQtyDecimal(r.base, Math.floor(qty)), qtyNum: Math.floor(qty), unit: p[1], lot: lotTxt(u), lotDeductions: u, note: `โรงพยาบาล → ${j === 1 ? 'PCU' : 'คลินิก'}`, branch: 'b1', destBranch: b, recipientName: WHO[0][Math.floor(rnd() * 2)] }); });
+      // เบิกใช้: สะสมตามอัตราใช้ต่อสัปดาห์ แล้วเบิกเป็นรอบ
+      keys.forEach((kk, q) => { const [b, name] = kk.split('|'), r = reg[kk]; r.carry += (r.w / 5) * (0.6 + rnd() * 0.8); if ((k + q * 3) % 5 !== 0) return; const qty = Math.min(Math.floor(r.carry), Math.floor(sum(b, name)) - (KEEP[kk] || 0)); if (qty < 1) { if (r.carry > 3 && r.w < 1) r.carry = 1; return; } r.carry -= qty; const u = take(b, name, qty);
+        put(d, { time: time(8 + (q % 7)), dir: 'out', name, qty, qtyLabel: this.formatQtyDecimal(r.base, qty), unit: r.base.unit, recipient: 'เบิกใช้เอง', recipientName: WHO[r.j][Math.floor(rnd() * WHO[r.j].length)], note: '', lot: lotTxt(u), lotDeductions: u, branch: b }); });
+      // ตรวจนับโรงพยาบาล 1 รอบ เมื่อประมาณ 2 สัปดาห์ก่อน
+      if (d >= -15 && !counts.length) {
+        const date = iso(d), by = WHO[0][0], rows = items.filter(i => i.branch === 'b1' && i.everReceived && i.qty > 0), month = date.slice(0, 7), at = date + ' 15:30';
+        const lines = [], entries = {}; let dif = 0;
+        rows.forEach((i, q) => { const app = i.qty, diff = q % 9 === 4 && app >= 3 && dif < 3 ? (dif++ === 1 ? 1 : -1) : 0, cnt = app + diff; entries[i.id] = { m: String(cnt), by, at, saved: true, savedAt: at }; lines.push({ id: i.id, name: i.name, lot: i.lot, unit: i.unit, app, counted: cnt, diff, at, by }); if (!diff) return; i.qty = cnt;
+          put(d, { time: '15:30', dir: 'adjust', name: i.name, qty: `${diff > 0 ? '+' : '-'}${this.formatQtyDecimal(i, 1)}`, unit: '', recipient: by, note: 'ปรับยอดจากการตรวจนับ · ทั้งหมด', lot: i.lot, qtyBefore: app, qtyAfter: cnt, beforeAfter: `${app} → ${cnt} ${i.unit}`, approvedBy: by, branch: 'b1', countId: 'demo_sc' }); });
+        counts = [{ id: 'demo_sc', roundId: 'demo_rd', branch: 'b1', scopeType: 'all', scopeVal: '', scopeLabel: 'ทั้งหมด', counter: by, startedDate: date, startedTime: '14:00', status: 'done', ids: rows.map(i => i.id), entries, lines, note: '', confirmedBy: by, confirmedDate: date, confirmedTime: '15:30', match: lines.filter(l => !l.diff).length, short: lines.filter(l => l.diff < 0).length, over: lines.filter(l => l.diff > 0).length, uncounted: 0, checkOnly: false },
+          { id: 'demo_rd', kind: 'round', branch: 'b1', month, seq: 1, label: this.roundLabelOf(month, 1), status: 'done', startedDate: date, startedTime: '14:00', closedDate: date, counted: rows.length, total: rows.length }];
+      }
+    }
+    // ประวัติสั่งของ + รายการที่สั่งแล้วรอรับ
+    const oh = (d, b, name, qty) => { const r = reg[key(b, name)], x = iso(d); return { id: 'demo_o' + (n++), branch: b, itemName: name, unit: r.base.unit, category: r.base.category, qty: String(qty), dateISO: x, date: this.formatThaiDate(x), time: '10:15' }; };
+    const orderHistory = [oh(-2, 'b1', 'ถุงมือยาง ไซซ์ M', 40), oh(-34, 'b1', 'ผ้าก๊อซ 2x2', 60), oh(-36, 'b1', 'ยาชา Lidocaine 2%', 25), oh(-62, 'b1', 'หน้ากากอนามัย', 50)];
+    const orderStatus = {}; items.forEach(i => { if (i.branch === 'b1' && i.name === 'ถุงมือยาง ไซซ์ M') orderStatus[i.id] = 'ordered'; });
     // ผู้ใช้ตัวอย่าง (เดโม) — ระบบจริงต้องตรวจรหัสผ่านที่เซิร์ฟเวอร์ ห้ามเก็บในหน้าเว็บ
-    const demoPeople = [{ id: 'demo_u1', kind: 'user', name: 'แอดมินตัวอย่าง', username: 'admin', pw: 'admin1234', admin: true }, { id: 'demo_u2', kind: 'user', name: 'ผู้ใช้ตัวอย่าง', username: 'user', pw: 'user1234' },
-    ];
-    return { items, transactions: [], stockCounts: [], locations: [], people: [...demoPeople, { id: '__cfg', name: '', mode: 'all' }] };
+    const people = [['admin', 'แอดมินตัวอย่าง', 'admin1234', true], ['user', 'ผู้ใช้ตัวอย่าง', 'user1234'], ['somsri', 'สมศรี ใจดี', 'user1234'], ['wichai', 'วิชัย มีสุข', 'user1234'], ['napa', 'นภา รักงาน', 'user1234']].map(([username, name, pw, admin], k) => ({ id: 'demo_u' + (k + 1), kind: 'user', name, username, pw, ...(admin ? { admin } : {}) }));
+    return { items, transactions: tx.reverse(), stockCounts: counts, locations: [], orderHistory, orderStatus, pendingOrderStatus: {}, orderQty: {}, orderConfirmedQty: {}, dTemplates: [], _ord: { b1: { orderQty: {}, pendingOrderStatus: {}, orderConfirmedQty: { 'ถุงมือยาง ไซซ์ M': 40 } } },
+      branches: [{ id: 'b1', name: 'โรงพยาบาล', color: 'teal' }, { id: 'b2', name: 'PCU', color: 'blue' }, { id: 'b3', name: 'คลินิก', color: 'purple' }], people: [...people, { id: '__cfg', name: '', mode: 'all' }] };
   };
   inCanvas = () => !this.SUPA_URL; // ไม่ได้ต่อฐานข้อมูล = ใช้ข้อมูลตัวอย่าง
   inCanvasOrig = () => { try { return typeof window.__omPageSource === 'string' || typeof window.__omProjectRoot === 'string' || /\/_f\//.test(location.pathname); } catch (e) { return false; } };
@@ -3521,8 +3730,8 @@ class Component extends DCLogic {
     out.locEmpty = !names.length;
     return out;
   };
-  useStateOf = (name, br) => { const r = (this.state.items || []).find(i => i.name === name && i.branch === (br || 'main') && (i.useState === 'low' || i.useState === 'out')); return r ? r.useState : null; };
-  useInfo = (name, br) => (this.state.items || []).find(i => i.name === name && i.branch === (br || 'main') && i.useState) || null;
+  useStateOf = (name, br) => { name = this.rawNm(name); const r = (this.state.items || []).find(i => i.name === name && i.branch === (br || 'main') && (i.useState === 'low' || i.useState === 'out')); return r ? r.useState : null; };
+  useInfo = (name, br) => (name = this.rawNm(name)) && (this.state.items || []).find(i => i.name === name && i.branch === (br || 'main') && i.useState) || null;
   cnSetUse = (sid, it, st) => {
     if (!it) return;
     const by = ((this.state.stockCounts || []).find(c => c.id === sid) || {}).counter || this.meName() || '', at = this.todayISO();
@@ -4199,7 +4408,7 @@ class Component extends DCLogic {
     const base = this.findItemByCode(p) || (p.lot ? this.findLotItem(null, p.lot, null, src) : null);
     if (!base) { this.setState({ tfError: 'ไม่พบบาร์โค้ดนี้ในทะเบียน — ค้นหาชื่อเอง หรือไปลงทะเบียนก่อน' }); return; }
     const item = s.items.find(i => i.name === base.name && i.branch === src && i.qty > 0 && !i.disabled);
-    if (!item) { this.setState({ tfError: `"${base.name}" ไม่มีสต็อกคงเหลือที่${this.brLbl(src)}` }); return; }
+    if (!item) { this.setState({ tfError: `"${base.name}" ไม่มีสต็อกคงเหลือที่${this.brS(src)}` }); return; }
     const chk = this.checkScanLot(item.name, src, p);
     if (chk.kind === 'notFound') { this.setState({ tfBarcode: '', tfError: '', lotNotice: this.lotNoticeOf('tf', 'notFound', item.name, p) }); return; }
     this.pickTfExisting(item);
@@ -4218,7 +4427,7 @@ class Component extends DCLogic {
   };
   expPromptToggle = () => { const p = this.state.expPrompt; if (!p) return; const on = !p.on; this.setState({ expPrompt: { ...p, on } }); if (on) this.expPromptOpenPicker(); };
   expPromptPickDate = (e) => { const v = e.target.value; if (!v) return; this.setState({ rExpiry: v, expPrompt: null }, () => this.submitReceive()); };
-  expPromptNoExpiry = async () => { const p = this.state.expPrompt; if (!p) return; if (!(await this.requireConfirm(`ปิด "บังคับกรอกวันหมดอายุ" ของ ${p.name}`))) return; this.setState(s => ({ expPrompt: null, items: s.items.map(i => i.name === p.name ? { ...i, expReq: false } : i), toast: `ปิด "บังคับกรอกวันหมดอายุ" ของ ${p.name} แล้ว` }), () => this.submitReceive()); };
+  expPromptNoExpiry = async () => { const p = this.state.expPrompt; if (!p) return; if (!(await this.requireConfirm(`ปิด "บังคับกรอกวันหมดอายุ" ของ ${p.name}`))) return; this.setState(s => ({ expPrompt: null, items: s.items.map(i => i.name === p.name && i.branch === 'main' ? { ...i, expReq: false } : i), toast: `ปิด "บังคับกรอกวันหมดอายุ" ของ ${p.name} แล้ว` }), () => this.submitReceive()); };
   askConfirm = (message) => new Promise(resolve => this.setState({ confirmBox: { message, kind: 'confirm', danger: /ลบ/.test(message), resolve } }));
   askAlert = (message) => new Promise(resolve => this.setState({ confirmBox: { message, kind: 'alert', resolve } }));
   askPrompt = (message, defaultValue, opts) => new Promise(resolve => this.setState({ confirmBox: { title: /^แก้ชื่อ/.test(message) ? 'แก้ชื่อ' : 'เพิ่มข้อมูล', icon: 'pencil', ...(opts || {}), message, kind: 'prompt', value: defaultValue || '', resolve } }));
@@ -4238,19 +4447,22 @@ class Component extends DCLogic {
     const destBranch = this.tfDestId(); if (!destBranch) { this.setState({ tfError: this.tfDests().length ? 'กรุณาเลือกสาขาปลายทาง' : 'ยังไม่มีสาขาอื่นให้โอน' }); return; }
     const srcLabel = this.brLbl('main');
     const destLabel = this.brLbl(destBranch);
-    if (!(await this.askConfirm(`ยืนยันโอนย้าย "${src.name}" จำนวน ${this.round2(qty)} ${src.unit}\nจาก ${srcLabel} ไป ${destLabel}?`))) return;
+    const chk = this.tfCheck(src.name, destBranch); if (!chk.ok) { this.setState({ tfError: `โอนไม่ได้: ${chk.why}` }); return; }
+    const destName = chk.isNew ? src.name : chk.reg.name;
+    if (!(await this.askConfirm(`ยืนยันโอนย้าย "${src.name}" จำนวน ${this.round2(qty)} ${src.unit}\nจาก ${srcLabel} ไป ${destLabel}?${chk.isNew ? `\n\n${this.brS(destBranch)}ยังไม่มีรายการนี้ ระบบจะลงทะเบียนให้ (จุดสั่งซื้อเริ่มที่ 0)` : ''}`))) return;
     const res = this.dispenseFEFO(s.items, src.name, qty, src.branch, s.tfPreferLotId || undefined);
     let items = res.items;
-    const destReg = s.items.find(i => i.name === src.name && i.branch === destBranch); const destReorder = Number((destReg || src).reorder) || 0;
+    const { off, ...srcReg } = src;
+    const base = chk.isNew ? { ...srcReg, reorder: 0, loc: '' } : chk.reg; // ปลายทางมีรายการแล้ว → ใช้หมวด จุดสั่งซื้อ จุดวาง บาร์โค้ดของปลายทางเอง
     res.deductions.forEach((d, n) => {
       const lotRec = s.items.find(i => i.id === d.id) || src;
-      const destMatch = items.find(i => i.name === src.name && i.lot === lotRec.lot && i.branch === destBranch);
+      const destMatch = items.find(i => i.name === destName && i.lot === lotRec.lot && i.branch === destBranch);
       if (destMatch) items = items.map(i => i.id === destMatch.id ? { ...i, qty: this.snapQty(i, i.qty + d.qty), expiry: i.expiry || lotRec.expiry, everReceived: true, disabled: false } : i);
-      else items = [{ ...lotRec, id: 'tr' + Date.now() + n, branch: destBranch, qty: this.snapQty(lotRec, d.qty), reorder: destReorder, loc: destReg ? destReg.loc || '' : '', useState: null, snoozeUntil: null, everReceived: true, disabled: false }, ...items];
+      else items = [{ ...base, id: 'tr' + Date.now() + n, name: destName, lot: lotRec.lot, expiry: lotRec.expiry || null, branch: destBranch, qty: this.snapQty(lotRec, d.qty), useState: null, snoozeUntil: null, everReceived: true, disabled: false }, ...items];
     });
     const lotLabel = res.deductions.map(d => `${d.lot}×${d.qty}`).join(', ');
-    const tx = { id: 'tf' + Date.now(), ts: 'วันนี้', date: this.todayISO(), time: this.nowHM(), dir: 'transfer', name: src.name, qty: this.formatQtyDecimal(src, qty), qtyNum: qty, unit: src.unit || '', lot: lotLabel, lotDeductions: res.deductions.map(d => ({ lot: d.lot, qty: d.qty, expiry: d.expiry })), note: `${srcLabel} → ${destLabel}`, branch: s.tfSourceBranch, destBranch, recipientName: requester };
-    this.setState({ items, transactions: [tx, ...s.transactions], tfItemId: '', tfPreferLotId: '', lotNotice: null, tfSearchText: '', tfQty: '', tfBarcode: '', tfUnitMode: 'main', tfError: '', toast: `โอนย้าย ${src.name} ${this.formatQtyDual(src, qty)} จาก${srcLabel}ไป${destLabel}สำเร็จ · ล็อต ${lotLabel}` });
+    const tx = { id: 'tf' + Date.now(), ts: 'วันนี้', date: this.todayISO(), time: this.nowHM(), dir: 'transfer', name: src.name, qty: this.formatQtyDecimal(src, qty), qtyNum: qty, unit: src.unit || '', lot: lotLabel, lotDeductions: res.deductions.map(d => ({ lot: d.lot, qty: d.qty, expiry: d.expiry })), note: `${srcLabel} → ${destLabel}`, branch: s.tfSourceBranch, destBranch, ...(destName !== src.name ? { destName } : {}), recipientName: requester };
+    this.setState({ items, transactions: [tx, ...s.transactions], tfItemId: '', tfPreferLotId: '', lotNotice: null, tfSearchText: '', tfQty: '', tfBarcode: '', tfUnitMode: 'main', tfError: '', toast: `โอนย้าย ${src.name} ${this.formatQtyDual(src, qty)} จาก ${srcLabel} ไป ${destLabel} สำเร็จ · ล็อต ${lotLabel}` });
     this.clearOpsDom();
     this.shareToLine(`🔄 โอนให้ ${destLabel}: ${src.name} ${this.formatQtyDual(src, qty)} (${srcLabel} → ${destLabel})`, 'transfer', [{ name: src.name, qty: this.round2(qty), unit: src.unit, branch: src.branch, from: src.branch, to: destBranch }]);
     this.autoNotifyStatusChanges(items);
@@ -4283,6 +4495,7 @@ class Component extends DCLogic {
   SNOOZE_OPTS = [['1w', '1 สัปดาห์'], ['1m', '1 เดือน'], ['3m', '3 เดือน'], ['6m', '6 เดือน'], ['1y', '1 ปี'], ['never', 'ไม่ต้องถามอีก']];
   snoozeTxCount = (name, branch) => (this.state.transactions || []).filter(t => t.name === name && t.branch === branch).length;
   snoozeInfo = (name, branch, total) => {
+    name = this.rawNm(name);
     const it = (this.state.items || []).find(i => i.name === name && i.branch === branch && i.snoozeUntil);
     if (!it) return null;
     const live = it.snoozeUntil === 'never' || this.todayISO() < it.snoozeUntil;
@@ -4291,6 +4504,7 @@ class Component extends DCLogic {
     return live && sameQty && sameTx ? { until: it.snoozeUntil, by: it.snoozeBy || '' } : null;
   };
   askSnooze = async (name, branch, total) => {
+    name = this.rawNm(name);
     if (!await this.requireAdminPin(`ซ่อน "${name}" จากรายการที่ใกล้หมด`)) return;
     this.setState({ snoozeAsk: { name, branch, total, by: this._pinUser || '' } });
   };
@@ -4309,6 +4523,7 @@ class Component extends DCLogic {
       toast: until === 'never' ? `ซ่อน "${a.name}" แล้ว — ไม่ถามอีก (จะกลับมาเมื่อมีรับเข้า/เบิก/ปรับยอด)` : `ซ่อน "${a.name}" แล้ว — จะกลับมาแสดง ${this.formatThaiDateX(until)}` }));
   };
   unsnooze = async (name, branch) => {
+    name = this.rawNm(name);
     if (!await this.requirePin(`แสดง "${name}" ในรายการที่ใกล้หมดอีกครั้ง`)) return;
     this.setState(s => ({ items: s.items.map(i => i.name === name && i.branch === branch && i.snoozeUntil ? { ...i, snoozeUntil: null, snoozeQty: null, snoozeTx: null } : i), toast: `แสดง "${name}" ในรายการที่ใกล้หมดอีกครั้งแล้ว` }));
   };
@@ -4327,45 +4542,46 @@ class Component extends DCLogic {
   };
   toggleShowSnoozed = () => this.setState(s => ({ showSnoozed: !s.showSnoozed }));
   // ใช้ซ่อนในหน้าสั่งของ + ข้อความ LINE (ของหมด / ใกล้หมด) ด้วย — ยอดรวมทุกล็อตของรายการ+สาขา
-  isSnoozed = (name, branch) => !!this.snoozeInfo(name, branch, this.round2((this.state.items || []).filter(i => i.name === name && i.branch === branch && !i.disabled).reduce((a, i) => a + (Number(i.qty) || 0), 0)));
+  isSnoozed = (name, branch) => (name = this.rawNm(name)) && !!this.snoozeInfo(name, branch, this.round2((this.state.items || []).filter(i => i.name === name && i.branch === branch && !i.disabled).reduce((a, i) => a + (Number(i.qty) || 0), 0)));
   toggleItemDisabledByName = (name) => this.setState(s => {
-    const rows = s.items.filter(i => i.name === name);
+    const rows = s.items.filter(i => i.name === name && i.branch === 'main'); if (!rows.length) return {};
     const wasDisabled = rows.every(r => r.disabled);
     const totalQty = rows.reduce((sum, r) => sum + r.qty, 0);
-    if (!wasDisabled && totalQty > 0) return { toast: `ปิดการใช้งาน "${name}" ไม่ได้ เพราะยังมีสต็อกคงเหลือรวม ${totalQty} ${rows[0].unit}` };
-    return { items: s.items.map(i => i.name === name ? { ...i, disabled: !i.disabled } : i), toast: 'อัปเดตสถานะการใช้งานแล้ว (ทุกสาขา)' };
+    if (!wasDisabled && totalQty > 0) return { toast: `ปิดการใช้งาน "${name}" ไม่ได้ เพราะยังมีของเหลือ ${this.round2(totalQty)} ${rows[0].unit}` };
+    return { items: s.items.map(i => i.name === name && i.branch === 'main' ? { ...i, disabled: !wasDisabled } : i), toast: `${wasDisabled ? 'เปิด' : 'ปิด'}การใช้งาน "${name}" ที่${this.brS('main')}แล้ว` };
   });
   // ลบรายการออกจากทะเบียน (5.1.8): ลบได้เฉพาะชื่อที่ไม่เคยถูกใช้งาน (ไม่มีประวัติรับเข้า/เบิก/ปรับยอด ไม่เคยรับเข้า ไม่มีในประวัติสั่งของ/ชุดเบิก) + ต้องใช้ PIN ของ admin
   nameUsage = (name) => {
     const s = this.state, out = [];
-    const tx = (s.transactions || []).filter(t => t.name === name).length;
+    const tx = (s.transactions || []).filter(t => (t.name === name && (t.branch || 'main') === 'main') || (t.dir === 'transfer' && t.destBranch === 'main' && this.txDestName(t) === name)).length;
     if (tx) out.push(`มีประวัติรับเข้า / เบิกใช้ / ปรับยอด ${tx} รายการ (แสดงในรายงาน)`);
-    const lots = (s.items || []).filter(i => i.name === name && (i.everReceived || (i.lot && i.lot !== '—'))).length;
+    const lots = (s.items || []).filter(i => i.name === name && i.branch === 'main' && (i.everReceived || (i.lot && i.lot !== '—'))).length;
     if (lots) out.push(`เคยรับเข้าสต็อก (มีล็อต ${lots} ล็อต)`);
-    const oh = (s.orderHistory || []).filter(h => h.itemName === name).length;
+    const oh = (s.orderHistory || []).filter(h => h.itemName === name && (!h.branch || h.branch === this.trueBr('main'))).length;
     if (oh) out.push(`มีประวัติการสั่งของ ${oh} ครั้ง`);
-    const tp = (s.dTemplates || []).filter(t => (t.items || []).some(l => l.name === name)).length;
+    const tp = s.items.some(i => i.name === name && i.branch !== 'main') ? 0 : (s.dTemplates || []).filter(t => (t.items || []).some(l => l.name === name)).length;
     if (tp) out.push(`อยู่ในชุดเบิกที่บันทึกไว้ ${tp} ชุด`);
     return out;
   };
   deleteItemByName = async (name) => {
     if (!this.requireAdmin()) return false;
-    const rows = this.state.items.filter(i => i.name === name);
+    const mine = (i) => i.name === name && i.branch === 'main', rows = this.state.items.filter(mine);
     if (!rows.length) return false;
     const used = this.nameUsage(name);
     if (used.length) { this.askAlert(`ลบ "${name}" ไม่ได้ — รายการนี้เคยถูกใช้งานแล้ว\n• ${used.join('\n• ')}\n\nลบได้เฉพาะรายการที่ไม่เคยใช้งาน (เช่น ลงทะเบียนผิด/ซ้ำ)\nถ้าไม่ใช้รายการนี้แล้ว ให้ใช้ "ปิดการใช้งาน" แทน`); return false; }
     const withStock = rows.find(i => i.qty > 0);
-    if (withStock) { this.askAlert(`ไม่สามารถลบ "${name}" ได้ เนื่องจากยังมีสต็อกค้างอยู่ ${withStock.qty} ${withStock.unit}\nกรุณาปรับยอดสต็อกทุกสาขาให้เป็น 0 ก่อนลบ`); return false; }
-    if (await this.blockMassDelete('items', this.state.items.filter(i => i.name !== name), rows.length, `"${name}"`)) return false;
-    if (!await this.askConfirm(`ยืนยันลบ "${name}" ออกจากทะเบียนรายการ?\nตรวจแล้วว่ายังไม่เคยใช้งาน · จะลบออกจากทุกสาขา และไม่สามารถย้อนกลับได้`)) return false;
+    if (withStock) { this.askAlert(`ไม่สามารถลบ "${name}" ได้ เนื่องจากยังมีสต็อกค้างอยู่ ${withStock.qty} ${withStock.unit}\nกรุณาปรับยอดให้เป็น 0 ก่อนลบ`); return false; }
+    if (await this.blockMassDelete('items', this.state.items.filter(i => !mine(i)), rows.length, `"${name}"`)) return false;
+    if (!await this.askConfirm(`ลบ "${name}" ออกจากทะเบียนของ${this.brS('main')}?\nตรวจแล้วว่ายังไม่เคยใช้งาน · สาขาอื่นไม่เปลี่ยน · ย้อนกลับไม่ได้`)) return false;
     if (!await this.requireAdminPin(`ลบ "${name}" ออกจากทะเบียน`)) return false;
-    this.setState(s => ({ items: s.items.filter(i => i.name !== name), toast: `ลบ "${name}" ออกจากทะเบียนแล้ว (ทุกสาขา)` }));
+    this.setState(s => ({ items: s.items.filter(i => !mine(i)), toast: `ลบ "${name}" ออกจากทะเบียนของ${this.brS('main')}แล้ว` }));
     return true;
   };
   // ปุ่มลบในหน้าต่างแก้ไข (ทะเบียน) — ใช้ชื่อเดิมก่อนแก้
   deleteEditItem = async () => {
     const it = this.state.items.find(i => i.id === this.state.editItemId);
     if (!it) return;
+    if (it.branch !== 'main') return;
     if (await this.deleteItemByName(it.name)) this.setState({ editItemId: '', eIsRegistry: false, eOrigName: '', eBarcodes: [], eBarcodeMoved: [], eBarcodeInput: '' });
   };
   onENameChange = (e) => this.setState({ eName: this.capFirst(e.target.value) });
@@ -4391,20 +4607,20 @@ class Component extends DCLogic {
       if (!await this.askConfirm(`วันหมดอายุที่กรอก (${this.formatCEDate(s.eExpiry)}) เป็นวันที่ผ่านมาแล้ว\nต้องการบันทึกต่อหรือไม่?`)) return;
     }
     const finalName = s.eVariant && s.eVariant.trim() ? `${s.eName.trim()} ${s.eVariant.trim()}` : s.eName;
+    const eb = (s.items.find(i => i.id === s.editItemId) || {}).branch || 'main';
     // กันเปลี่ยนชื่อไปซ้ำกับรายการอื่น (เช่น แก้ AA เป็น AAA ทั้งที่มี AAA อยู่แล้ว → 2 รายการจะรวมกันโดยไม่ตั้งใจ)
     { const origNm = s.eIsRegistry ? s.eOrigName : (s.items.find(i => i.id === s.editItemId) || {}).name; const norm = (x) => String(x || '').trim().replace(/\s+/g, ' ').toLowerCase();
-      const clash = s.items.find(i => norm(i.name) === norm(finalName) && i.name !== origNm);
-      if (clash) { this.askAlert(`มีรายการชื่อ "${clash.name}" อยู่ในทะเบียนแล้ว\n\nเปลี่ยนชื่อซ้ำกับรายการอื่นไม่ได้ — กรุณาใช้ชื่อหรือขนาด/สี/ยี่ห้ออื่น`); return; } }
-      { const origNm2 = s.eIsRegistry ? s.eOrigName : (s.items.find(i => i.id === s.editItemId) || {}).name; const origIt = s.items.find(i => i.name === origNm2) || s.items.find(i => i.id === s.editItemId); if (origIt && this.expReqOf(origIt) && !s.eExpReq && !(await this.requireConfirm('ปิด "บังคับกรอกวันหมดอายุ"'))) return; }
+      const clash = s.items.find(i => i.branch === eb && norm(i.name) === norm(finalName) && i.name !== origNm);
+      if (clash) { this.askAlert(`มีรายการชื่อ "${clash.name}" อยู่ในทะเบียนของสาขานี้แล้ว\n\nเปลี่ยนชื่อซ้ำกับรายการอื่นไม่ได้ — กรุณาใช้ชื่อหรือขนาด/สี/ยี่ห้ออื่น`); return; } }
+      { const origNm2 = s.eIsRegistry ? s.eOrigName : (s.items.find(i => i.id === s.editItemId) || {}).name; const origIt = s.items.find(i => i.name === origNm2 && i.branch === eb) || s.items.find(i => i.id === s.editItemId); if (origIt && this.expReqOf(origIt) && !s.eExpReq && !(await this.requireConfirm('ปิด "บังคับกรอกวันหมดอายุ"'))) return; }
     const qty = Number(s.eQty) || 0;
     const reorder = Number(s.eReorder) || 0;
-    const eb = (s.items.find(i => i.id === s.editItemId) || {}).branch || 'main';
     if (s.eHasSubunit && (!String(s.eSubUnit || '').trim() || !(Number(s.eSubUnitRatio) > 0))) { this.askAlert('เลือก "มีหน่วยย่อย" แล้ว ต้องกรอกให้ครบ\n\n• ชื่อหน่วยย่อย (เช่น ชิ้น, เม็ด)\n• จำนวนหน่วยย่อยต่อ 1 หน่วยใหญ่ (มากกว่า 0)\n\nถ้าไม่มีหน่วยย่อย ให้ปิดสวิตช์ "มีหน่วยย่อย"'); return; }
     const finalSubcategory = this.catExp(s.eCategory) ? (s.eSubcategory || '') : '';
     const subunitPatch = { hasSubunit: !!s.eHasSubunit, subUnit: s.eHasSubunit ? s.eSubUnit : '', subUnitRatio: s.eHasSubunit ? (Number(s.eSubUnitRatio) || 0) : 0 };
     let items = s.eIsRegistry
       ? s.items.map(i => {
-          if (i.name !== s.eOrigName) return i;
+          if (i.name !== s.eOrigName || i.branch !== eb) return i;
           const pcuReorder = this.combinePcuReorder(s.ePcuReorder, s.ePcuReorderSub, s.eHasSubunit, s.eSubUnitRatio);
           return { ...i, name: finalName, baseName: this.capFirst(String(s.eName || '').trim().replace(/\s+/g, ' ')), type: s.eType, category: s.eCategory, subcategory: finalSubcategory, expReq: !!s.eExpReq, unit: s.eUnit, reorder: i.branch === eb ? reorder : i.reorder, ...subunitPatch };
         })
@@ -4414,7 +4630,7 @@ class Component extends DCLogic {
           return s.items.map(i => {
             if (i.id === s.editItemId) return { ...i, name: finalName, baseName: this.capFirst(String(s.eName || '').trim().replace(/\s+/g, ' ')), type: s.eType, category: s.eCategory, subcategory: finalSubcategory, expReq: !!s.eExpReq, unit: s.eUnit, qty, reorder: i.branch === eb ? reorder : i.reorder, lot: s.eLot, expiry: s.eExpiry || null, ...subunitPatch };
             // จุดสั่งซื้อเป็นค่าของรายการต่อสาขา → ใช้กับทุกล็อตชื่อเดียวกัน
-            if (origName && i.name === origName) return { ...i, category: s.eCategory, subcategory: finalSubcategory, expReq: !!s.eExpReq, reorder: i.branch === eb ? reorder : i.reorder };
+            if (origName && i.name === origName && i.branch === eb) return { ...i, category: s.eCategory, subcategory: finalSubcategory, expReq: !!s.eExpReq, reorder: i.branch === eb ? reorder : i.reorder };
             return i;
           });
         })();
@@ -4423,6 +4639,7 @@ class Component extends DCLogic {
       const keep = s.eBarcodes || [];
       const moved = new Set(s.eBarcodeMoved || []);
       items = items.map(i => {
+        if (i.branch !== eb) return i;
         if (bcNames.has(i.name)) return { ...i, barcodes: [...keep] };
         if (moved.size && (i.barcodes || []).some(b => moved.has(this.parseBarcode(b).key))) return { ...i, barcodes: i.barcodes.filter(b => !moved.has(this.parseBarcode(b).key)) };
         return i;
@@ -4430,17 +4647,24 @@ class Component extends DCLogic {
     }
     // เปลี่ยนชื่อรายการ → เปลี่ยนชื่อในประวัติด้วย (ไม่งั้นประวัติหลุดจากรายการ กลายเป็นยอดยกมา) · ทำเมื่อไม่มีล็อตไหนใช้ชื่อเดิมแล้ว
     const prevName = s.eIsRegistry ? s.eOrigName : (s.items.find(i => i.id === s.editItemId) || {}).name;
-    const renameTx = prevName && finalName !== prevName && !items.some(i => i.name === prevName);
-    const transactions = renameTx ? s.transactions.map(t => t.name === prevName ? { ...t, name: finalName } : t) : s.transactions;
+    const renameTx = prevName && finalName !== prevName && !items.some(i => i.name === prevName && i.branch === eb);
+    const ebId = this.trueBr(eb), nameLeft = items.some(i => i.name === prevName); // สาขาอื่นยังใช้ชื่อเดิมอยู่ไหม
+    const transactions = renameTx ? s.transactions.map(t => {
+      const b = t.branch || 'main';
+      if (t.dir !== 'transfer') return t.name === prevName && b === eb ? { ...t, name: finalName } : t;
+      const dn = this.txDestName(t), n = t.name === prevName && b === eb ? finalName : t.name, d = dn === prevName && t.destBranch === eb ? finalName : dn;
+      if (n === t.name && d === dn) return t; // โอน: ชื่อฝั่งต้นทางกับปลายทางแยกกัน
+      const { destName, ...rest } = t; return { ...rest, name: n, ...(d !== n ? { destName: d } : {}) };
+    }) : s.transactions;
     // ข้อมูลการสั่งของ / แม่แบบที่ผูกกับชื่อ → เปลี่ยนตามด้วย
     const renameKey = (obj) => { if (!renameTx || !obj || !(prevName in obj)) return obj; const o = { ...obj }; if (!(finalName in o)) o[finalName] = o[prevName]; delete o[prevName]; return o; };
     const renamePatch = renameTx ? {
-      _ord: Object.fromEntries(Object.entries(s._ord || {}).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).map(([a, o]) => [a, renameKey(o)]))])), orderConfirmedQty: renameKey(s.orderConfirmedQty), orderQty: renameKey(s.orderQty), pendingOrderStatus: renameKey(s.pendingOrderStatus),
-      orderHistory: (s.orderHistory || []).map(h => h.itemName === prevName ? { ...h, itemName: finalName } : h),
-      dTemplates: (s.dTemplates || []).map(t => (t.items || []).some(l => l.name === prevName) ? { ...t, items: t.items.map(l => l.name === prevName ? { ...l, name: finalName } : l) } : t),
+      _ord: Object.fromEntries(Object.entries(s._ord || {}).map(([k, v]) => [k, k !== ebId ? v : Object.fromEntries(Object.entries(v).map(([a, o]) => [a, renameKey(o)]))])), ...(s._ordScope === ebId ? { orderConfirmedQty: renameKey(s.orderConfirmedQty), orderQty: renameKey(s.orderQty), pendingOrderStatus: renameKey(s.pendingOrderStatus) } : {}),
+      orderHistory: (s.orderHistory || []).map(h => h.itemName === prevName && (!h.branch || h.branch === ebId) ? { ...h, itemName: finalName } : h),
+      dTemplates: nameLeft ? s.dTemplates : (s.dTemplates || []).map(t => (t.items || []).some(l => l.name === prevName) ? { ...t, items: t.items.map(l => l.name === prevName ? { ...l, name: finalName } : l) } : t),
       dCart: (s.dCart || []).map(l => l.name === prevName ? { ...l, name: finalName } : l),
     } : {};
-    this.setState({ items, transactions, ...renamePatch, editItemId: '', eIsRegistry: false, eOrigName: '', eBarcodes: [], eBarcodeMoved: [], eBarcodeInput: '', toast: s.eIsRegistry ? 'แก้ไขทะเบียนรายการสำเร็จ (ทุกสาขา)' : 'แก้ไขข้อมูลรายการสำเร็จ' });
+    this.setState({ items, transactions, ...renamePatch, editItemId: '', eIsRegistry: false, eOrigName: '', eBarcodes: [], eBarcodeMoved: [], eBarcodeInput: '', toast: s.eIsRegistry ? `แก้ไขทะเบียนของ${this.brS(eb)}แล้ว` : 'แก้ไขข้อมูลรายการสำเร็จ' });
     this.autoNotifyStatusChanges(items);
   };
 
@@ -4620,7 +4844,7 @@ class Component extends DCLogic {
   };
   // จัดกลุ่มแบบเดียวกับกล่องสรุปด้านบน: ชื่อรายการ (+ สาขา) รวมทุกล็อต ตามสาขาที่เลือกอยู่
   getAlertGroups() {
-    const s = this.state;
+    const s = this.viewState();
     const src = s.items.filter(i => (s.currentBranch === 'all' || i.branch === s.currentBranch) && i.everReceived !== false && !i.disabled);
     const map = new Map();
     src.forEach(i => {
@@ -4649,6 +4873,7 @@ class Component extends DCLogic {
     return pm > 0 ? (pm >= 10 ? Math.round(pm) : Math.round(pm * 10) / 10) : 0;
   }
   avgDailyUsage(itemName, branch) {
+    itemName = this.rawNm(itemName);
     const used = this.state.transactions.filter(t => {
       if (t.name !== itemName) return false;
       if (!branch) return t.dir === 'out';
@@ -4675,14 +4900,14 @@ class Component extends DCLogic {
     return spanDays > 0 && qtyBeforeLatest > 0 ? qtyBeforeLatest / spanDays : 0;
   }
 
-  quickReceive = (item) => this.setState({ ...this.fullFormReset, view: 'receive', ...(this.state.currentBranch === 'all' ? this.goBr(item.branch) : { currentBranch: 'main' }), rMode: 'existing', rExistingId: item.id, rSearchText: item.name, rSuggestOpen: false, rLot: item.lot, rExpiry: item.expiry || '', rUnit: item.unit });
+  quickReceive = (it0) => { const item = this.rawItem(it0); this.setState({ ...this.fullFormReset, view: 'receive', ...(this.state.currentBranch === 'all' ? this.goBr(item.branch) : { currentBranch: 'main' }), rMode: 'existing', rExistingId: item.id, rSearchText: item.name, rSuggestOpen: false, rLot: item.lot, rExpiry: item.expiry || '', rUnit: item.unit }); };
   // เติมรายการเดียวกันให้ทุกแท็บของหน้าบันทึกจ่ายออก (เบิกใช้เอง / จ่ายให้ PCU / จ่ายให้อนามัย / ปรับยอด)
   quickPrefill = (item) => item ? ({
     dItemId: item.id, dSearchText: item.name, dSuggestOpen: false, dError: '',
     tfItemId: item.branch === 'main' ? item.id : '', tfSearchText: item.branch === 'main' ? item.name : '', tfSuggestOpen: false,
     ajItemId: item.id, ajSearchText: item.name, ajSuggestOpen: false,
   }) : {};
-  quickDispense = (item) => this.setState({ ...this.fullFormReset, view: 'dispense', opsTab: 0, quickItemId: item.id, quickVisitedTabs: [0], ...this.quickPrefill(item), ...(this.state.currentBranch === 'all' ? this.goBr(item.branch) : {}) });
+  quickDispense = (it0) => { const item = this.rawItem(it0); this.setState({ ...this.fullFormReset, view: 'dispense', opsTab: 0, quickItemId: item.id, quickVisitedTabs: [0], ...this.quickPrefill(item), ...(this.state.currentBranch === 'all' ? this.goBr(item.branch) : {}) }); };
 
   toggleRegForm = () => this.setState(s => ({ regFormOpen: !s.regFormOpen, rMode: 'new' }));
   setRModeExisting = () => this.setState({ rMode: 'existing' });
@@ -4695,7 +4920,7 @@ class Component extends DCLogic {
     const n = s.rScanNotice;
     // มีบาร์โค้ดที่ยังไม่รู้จักค้างอยู่ → ผูกให้รายการที่เลือกทันที และคงล็อต/วันหมดอายุจากบาร์โค้ดไว้
     if (n && n.kind === 'unknown') {
-      const items = n.key ? s.items.map(i => i.name === item.name && !(i.barcodes || []).includes(n.key) ? { ...i, barcodes: [...(i.barcodes || []), n.key] } : i) : s.items;
+      const items = n.key ? s.items.map(i => i.name === item.name && i.branch === item.branch && !(i.barcodes || []).includes(n.key) ? { ...i, barcodes: [...(i.barcodes || []), n.key] } : i) : s.items;
       return {
         items, rExistingId: item.id, rSearchText: item.name, rSuggestOpen: false, rUnit: item.unit,
         rLot: n.lot || item.lot, rExpiry: n.expiry || item.expiry || '',
@@ -4716,15 +4941,16 @@ class Component extends DCLogic {
   clearRegQ = () => this.setState({ regQ: '' });
   regSearchInfo() {
     const s = this.state; const q = (s.regQ || '').trim();
-    if (!q) return { mode: '', items: s.items, code: '' };
+    const mine = this.brItems();
+    if (!q) return { mode: '', items: mine, code: '' };
     const code = this.normScan(q).trim();
     const codeLike = code.length >= 6 && !/\s/.test(code) && /\d/.test(code);
     if (codeLike) {
       const hit = this.findItemByCode(this.parseBarcode(code));
-      if (hit) return { mode: 'found', items: s.items.filter(i => i.name === hit.name), code };
+      if (hit) return { mode: 'found', items: mine.filter(i => i.name === hit.name), code };
     }
     const ql = q.toLowerCase();
-    const byName = s.items.filter(i => i.name.toLowerCase().includes(ql));
+    const byName = mine.filter(i => i.name.toLowerCase().includes(ql));
     if (byName.length) return { mode: 'name', items: byName, code: '' };
     if (codeLike) { const p = this.parseBarcode(code); return { mode: (!p.gtin && (p.lot || p.expiry)) ? 'lot' : 'unknown', items: [], code }; }
     return { mode: 'none', items: [], code: '' };
@@ -4746,7 +4972,7 @@ class Component extends DCLogic {
     if ((t.qtyNum !== undefined && t.qtyNum !== null && t.qtyNum !== '') || /^[+-]?\d*\.?\d+\s*[^\d\s]*$/.test(q)) { const n = this.txQtyNum(t); const si = this.subItemOf(it || t.name); if (si && this.qtyFrac(n)) return (q.startsWith('+') ? '+' : (q.startsWith('-') || n < 0) ? '-' : '') + this.formatQtyMixed(si, Math.abs(n)); }
     if (t.qtyLabel) return t.qtyLabel;
     if (/[^\d.,\s-]/.test(q)) return q;
-    const unit = t.unit || (it || this.state.items.find(x => x.name === t.name) || {}).unit || '';
+    const unit = t.unit || (it || this.state.items.find(x => x.name === t.name && x.branch === (t.branch || 'main')) || this.viewState().items.find(x => x.name === t.name) || {}).unit || '';
     const n = t.qtyNum !== undefined && t.qtyNum !== null && t.qtyNum !== '' ? this.round2(t.qtyNum) : q;
     return `${n} ${unit}`.trim();
   };
@@ -5142,12 +5368,12 @@ class Component extends DCLogic {
   };
   findItemByCode = (p, items) => {
     if (!p || !p.raw) return null;
-    return (items || this.state.items).find(i => (i.barcodes || []).some(b => b === p.raw || (p.key && this.parseBarcode(b).key === p.key))) || null;
+    return (items || this.brItems()).find(i => (i.barcodes || []).some(b => b === p.raw || (p.key && this.parseBarcode(b).key === p.key))) || null;
   };
   findLotItem = (name, lot, items, branch) => {
     if (!lot) return null;
     const l = String(lot).toLowerCase();
-    return (items || this.state.items).find(i => (!name || i.name === name) && String(i.lot || '').toLowerCase() === l && (!branch || branch === 'all' || i.branch === branch)) || null;
+    return (items || (branch ? this.state.items : this.brItems())).find(i => (!name || i.name === name) && String(i.lot || '').toLowerCase() === l && (!branch || branch === 'all' || i.branch === branch)) || null;
   };
   startCamera = async () => {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -5271,7 +5497,7 @@ class Component extends DCLogic {
       // ไม่ผูกรหัสที่มีแต่ล็อต/วันหมดอายุ (เช่น บาร์โค้ดแท่งที่ 2 ของ HIBC / GS1-128)
       const canBind = p.key.length >= 6 && !!(p.gtin || (!p.lot && !p.expiry));
       const bind = preSelected && canBind;
-      const items = bind ? s.items.map(i => i.name === preSelected.name && !(i.barcodes || []).includes(p.key) ? { ...i, barcodes: [...(i.barcodes || []), p.key] } : i) : s.items;
+      const items = bind ? s.items.map(i => i.name === preSelected.name && i.branch === preSelected.branch && !(i.barcodes || []).includes(p.key) ? { ...i, barcodes: [...(i.barcodes || []), p.key] } : i) : s.items;
       const rScanNotice = matched ? { kind: byBarcode ? 'matched' : 'matchedLot', name: matched.name }
         : bind ? { kind: 'bound', name: preSelected.name }
         : preSelected ? { kind: 'lotOnly', name: preSelected.name, lot: p.lot, expiry: p.expiry }
@@ -5308,7 +5534,7 @@ class Component extends DCLogic {
   setRReorderPcuMain = () => this.setState({ rReorderPcuMode: 'main' });
   setRReorderPcuSub = () => this.setState({ rReorderPcuMode: 'sub' });
   onEPcuReorderChange = (e) => this.setState({ ePcuReorder: this.numIn(e.target.value) });
-  subReo = (name) => { const m = {}; this.state.items.forEach(i => { if (i.name === name && i.branch !== 'main' && !i.disabled) m[i.branch] = Math.max(m[i.branch] || 0, Number(i.reorder) || 0); }); return Object.values(m).reduce((a, v) => a + v, 0); };
+  subReo = (name) => { const m = {}; this.viewState().items.forEach(i => { if (i.name === name && i.branch !== 'main' && !i.disabled) m[i.branch] = Math.max(m[i.branch] || 0, Number(i.reorder) || 0); }); return Object.values(m).reduce((a, v) => a + v, 0); };
   // จุดสั่งซื้อของ PCU (หน่วยใหญ่): ใช้ค่าจากล็อตที่อยู่ PCU ก่อน ถ้ายังไม่มีใช้ค่าที่ตั้งไว้ตอนลงทะเบียน
   getPcuReorder = (name, items) => {
     const list = items || this.state.items;
@@ -5441,7 +5667,7 @@ class Component extends DCLogic {
   REO_SUB = '#2B7BB9';
   reoParts = (name, v) => {
     v = Number(v) || 0; const rv = this.round2(v);
-    const items = this.state.items || [];
+    const items = this.brItems(this.viewState());
     const it = items.find(i => i.name === name && i.hasSubunit && Number(i.subUnitRatio) > 0) || items.find(i => i.name === name) || {};
     const r = it.hasSubunit ? Number(it.subUnitRatio) || 0 : 0;
     if (!r || Math.abs(v - Math.round(v)) < 1e-6) return { a: String(rv), b: '', onlySub: false, mix: false };
@@ -5576,8 +5802,7 @@ td.g, td.r, td.t { border-left-color: #D5DBE2; } td.g { border-left: 0.9pt solid
     if (!existingId && s.rSearchText.trim()) {
       const typed = s.rSearchText.trim().toLowerCase();
       const branch = s.currentBranch === 'all' ? 'main' : s.currentBranch;
-      const match = s.items.find(i => i.name.trim().toLowerCase() === typed && i.branch === branch && !i.disabled)
-        || s.items.find(i => i.name.trim().toLowerCase() === typed && !i.disabled);
+      const match = s.items.find(i => i.name.trim().toLowerCase() === typed && i.branch === branch && !i.disabled);
       if (match) existingId = match.id;
     }
     if (!existingId) { this.askAlert('กรุณาเลือกรายการจากรายการแนะนำใต้ช่องค้นหา'); return; }
@@ -5586,7 +5811,7 @@ td.g, td.r, td.t { border-left-color: #D5DBE2; } td.g { border-left: 0.9pt solid
     if (!qty || qty <= 0) { this.askAlert('กรุณากรอกจำนวนที่รับเข้า'); return; }
     if (!String(this.meName() || '').trim()) { this.askAlert('กรุณาเข้าสู่ระบบก่อน'); return; }
     const picked = s.items.find(i => i.id === existingId);
-    if (!picked) { this.askAlert('ไม่พบรายการนี้ในระบบ กรุณาเลือกใหม่'); return; }
+    if (!picked || picked.branch !== 'main') { this.askAlert(`ไม่พบรายการนี้ในทะเบียนของ${this.brS('main')}\nกรุณาเลือกใหม่ หรือลงทะเบียนรายการก่อน`); return; }
     if (this.expReqOf(picked) && !s.rExpiry) { this.setState({ expPrompt: { name: picked.name, on: true } }); return; }
     // รับเข้าได้เฉพาะของที่อายุเหลือมากกว่า 180 วัน · 1–180 วัน = รับกรณีพิเศษได้ด้วย PIN ของ admin · หมดอายุแล้ว = ห้ามเด็ดขาด (5.1.6)
     let specialNote = '';
@@ -5678,6 +5903,7 @@ td.g, td.r, td.t { border-left-color: #D5DBE2; } td.g { border-left: 0.9pt solid
   // ลงทะเบียนสินค้ารายการใหม่เข้าระบบเท่านั้น ไม่นับเข้าคลัง (ไม่มีจำนวน/ล็อต/วันหมดอายุ)
   // 5.1.10 จำนวนแนะนำให้สั่ง: สำรอง 1.5 เดือน (5.1.11) ตามอัตราเบิก 60 วันล่าสุด · ไม่น้อยกว่าจุดสั่งซื้อ (min) · ไม่มีเบิก → ใช้ min
   orderNeed(name, br) {
+    name = this.rawNm(name);
     const s = this.state, pcu = this.pcuOnly();
     const lots = s.items.filter(i => i.name === name && !i.disabled && i.everReceived !== false && this.ordScope(i, br));
     if (!lots.length) return { need: 0, useM: 0, total: 0, reorder: 0, why: '' };
@@ -5696,6 +5922,7 @@ td.g, td.r, td.t { border-left-color: #D5DBE2; } td.g { border-left: 0.9pt solid
   }
   nameDeficit(name, br) { return Math.max(this.nameDeficitMin(name, br), this.orderNeed(name, br).need); }
   nameDeficitMin(name, br) {
+    name = this.rawNm(name);
     const byBranch = {};
     this.state.items.filter(i => i.name === name && !i.disabled && i.everReceived !== false && this.ordScope(i, br)).forEach(i => {
       if (!byBranch[i.branch]) byBranch[i.branch] = { qty: 0, reorder: i.reorder || 0 };
@@ -5712,14 +5939,14 @@ td.g, td.r, td.t { border-left-color: #D5DBE2; } td.g { border-left: 0.9pt solid
     if (badNum) { this.askAlert('ช่องตัวเลข (จุดสั่งซื้อ / จำนวนหน่วยย่อย) ต้องเป็นตัวเลขเท่านั้น'); return; }
     if (!s.rCategory) { this.askAlert('กรุณาเลือกหมวดหมู่'); return; }
     if (s.rHasSubunit && (!String(s.rSubUnit || '').trim() || !(Number(s.rSubUnitRatio) > 0))) { this.askAlert('เลือก "มีหน่วยย่อย" แล้ว ต้องกรอกให้ครบ\n\n• ชื่อหน่วยย่อย (เช่น ชิ้น, เม็ด)\n• จำนวนหน่วยย่อยต่อ 1 หน่วยใหญ่ (มากกว่า 0)\n\nถ้าไม่มีหน่วยย่อย ให้ปิดสวิตช์ "มีหน่วยย่อย"'); return; }
-    const isDup = s.items.some(i => i.name.trim().replace(/\s+/g, ' ').toLowerCase() === fullName.toLowerCase());
-    if (isDup) { this.setState({ rDupError: `มีรายการ "${fullName}" อยู่ในระบบแล้ว — ไม่สามารถบันทึกซ้ำได้` }); return; }
+    const isDup = s.items.some(i => i.branch === 'main' && i.name.trim().replace(/\s+/g, ' ').toLowerCase() === fullName.toLowerCase());
+    if (isDup) { this.setState({ rDupError: `มี "${fullName}" ในทะเบียนของสาขานี้แล้ว — ลงซ้ำไม่ได้` }); return; }
     // บาร์โค้ดซ้ำกับรายการอื่น (สแกนหรือพิมพ์เอง) → ต้องเลือกย้ายมาที่รายการใหม่ ไม่งั้นลงทะเบียนไม่ได้
     let bcMoveKey = '';
     if (String(s.rNewBarcode || '').trim()) {
       const bp = this.parseBarcode(String(s.rNewBarcode).trim());
       const sameBc = (b) => b === bp.raw || this.parseBarcode(b).key === bp.key;
-      const owner = bp.key ? s.items.find(i => (i.barcodes || []).some(sameBc)) : null;
+      const owner = bp.key ? s.items.find(i => i.branch === 'main' && (i.barcodes || []).some(sameBc)) : null;
       if (owner) {
         if (!await this.askConfirm(`บาร์โค้ดนี้ซ้ำกับรายการ "${owner.name}"\n\nย้ายบาร์โค้ดมาผูกกับ "${fullName}" หรือไม่?\n(บาร์โค้ดจะถูกลบออกจาก "${owner.name}")\n\nถ้าไม่ย้าย จะลงทะเบียนด้วยบาร์โค้ดนี้ไม่ได้`)) {
           this.setState({ rDupError: `บาร์โค้ดซ้ำกับ "${owner.name}" — ยังไม่ได้ลงทะเบียน (ลบบาร์โค้ดออก หรือกดลงทะเบียนอีกครั้งแล้วเลือกย้าย)` });
@@ -5730,17 +5957,19 @@ td.g, td.r, td.t { border-left-color: #D5DBE2; } td.g { border-left: 0.9pt solid
     }
     const reorder = this.pcuOnly() ? (Number(this.combinePcuReorder(s.rReorderPcu, s.rReorderPcuSubQty, s.rHasSubunit, s.rSubUnitRatio)) || 0) : (Number(s.rReorder) || 0);
     if (reorder === 0 && !await this.askConfirm('จุดสั่งซื้อขั้นต่ำเป็น 0 — ระบบจะไม่แจ้งเตือน "ใกล้หมด" สำหรับรายการนี้ จนกว่าของจะหมดจริง\n\nยืนยันลงทะเบียนต่อหรือไม่?')) return;
+    const unitDiff = s.items.find(i => i.branch !== 'main' && !i.disabled && this.liveBr().some(b => b.id === i.branch) && this.nmKey(i.name) === this.nmKey(fullName) && String(i.unit || '').trim() !== String(s.rUnit || '').trim());
+    if (unitDiff && !await this.askConfirm(`${this.brS(unitDiff.branch)}มี "${unitDiff.name}" อยู่แล้ว แต่ใช้หน่วย "${unitDiff.unit}"\n\nถ้าใช้หน่วยไม่ตรงกัน จะโอนของระหว่างสาขาไม่ได้\n\nลงทะเบียนด้วยหน่วย "${s.rUnit || '-'}" ต่อหรือไม่?`)) return;
     const branchChoice = s.currentBranch === 'all' ? s.rBranch : s.currentBranch;
     const reorderPcu = this.combinePcuReorder(s.rReorderPcu, s.rReorderPcuSubQty, s.rHasSubunit, s.rSubUnitRatio);
     const makeItem = (branch, idSuffix) => ({ id: 'n' + Date.now() + idSuffix, type: s.rType, category: s.rCategory || (s.items.find(i => i.name === (s.rVariant && s.rVariant.trim() ? `${s.rName.trim()} ${s.rVariant.trim()}` : s.rName.trim()) && i.category && i.category !== '—') || {}).category || '—', subcategory: this.catExp(s.rCategory) ? (s.rSubcategory || '') : '', name: fullName, baseName: this.capFirst(String(s.rName || '').trim().replace(/\s+/g, ' ')), lot: '—', qty: 0, max: Math.max(reorder * 4, 100), reorder, barcodes: s.rNewBarcode ? [this.parseBarcode(s.rNewBarcode).key] : [],
       hasSubunit: !!s.rHasSubunit, subUnit: s.rHasSubunit ? s.rSubUnit : '', subUnitRatio: s.rHasSubunit ? Number(s.rSubUnitRatio) || 0 : 0, unit: s.rUnit, expiry: null, branch, expReq: !!s.rExpReq, barcodes: s.rNewBarcode ? [this.parseBarcode(s.rNewBarcode).key] : [], everReceived: false });
-    const newItems = this.liveBr().map((b, k) => makeItem(b.id === this.trueBr('main') ? 'main' : b.id, '_' + k));
+    const newItems = [makeItem('main', '_0')];
     const toReceive = s.view === 'receive';
     const regP = s.rNewBarcode ? this.parseBarcode(s.rNewBarcode) : {};
     const tb = s.currentBranch === 'sub' ? 'sub' : 'main';
     const pickNew = newItems.find(i => i.branch === tb) || newItems[0];
     const oldVals = toReceive ? [s.rSubUnit, s.rSubUnitRatio, s.rReorder, s.rReorderPcu, s.rReorderPcuSubQty, s.rNewBarcode] : [s.rName, s.rVariant, s.rUnit, s.rSubUnit, s.rSubUnitRatio, s.rReorder, s.rReorderPcu, s.rReorderPcuSubQty, s.rNewBarcode];
-    const oldItems = bcMoveKey ? s.items.map(i => (i.barcodes || []).some(b => b === bcMoveKey || this.parseBarcode(b).key === bcMoveKey) ? { ...i, barcodes: i.barcodes.filter(b => !(b === bcMoveKey || this.parseBarcode(b).key === bcMoveKey)) } : i) : s.items;
+    const oldItems = bcMoveKey ? s.items.map(i => i.branch === 'main' && (i.barcodes || []).some(b => b === bcMoveKey || this.parseBarcode(b).key === bcMoveKey) ? { ...i, barcodes: i.barcodes.filter(b => !(b === bcMoveKey || this.parseBarcode(b).key === bcMoveKey)) } : i) : s.items;
     this.setState({ items: [...newItems, ...oldItems], rFormNonce: (s.rFormNonce || 0) + 1, rName: '', rNamePicked: '', rVariant: '', rCategory: '', rSubcategory: '', rReorder: '', rReorderPcu: '', rReorderPcuSubQty: '', rReorderPcuMode: 'main', rUnit: '', rHasSubunit: false, rSubUnit: '', rSubUnitRatio: '', rNewBarcode: '', rMatchedItemId: '', rDupError: '', rBranch: 'both',
       ...(toReceive ? { rMode: 'existing', rExistingId: pickNew.id, rSearchText: pickNew.name, rSuggestOpen: false, rUnit: pickNew.unit, rUnitMode: 'main', rQty: '', rLot: regP.lot || '', rExpiry: regP.expiry || '', rScanNotice: null } : {}),
       toast: toReceive ? `ลงทะเบียน "${pickNew.name}" แล้ว${regP.lot || regP.expiry ? ' · ดึงล็อต/วันหมดอายุจากบาร์โค้ดให้แล้ว' : ''} — กรอกจำนวนเพื่อรับเข้าต่อได้เลย` : 'ลงทะเบียนรายการสำเร็จ' }, () => { this.clearRegisterDom(oldVals); if (this.syncDateInputs) setTimeout(() => this.syncDateInputs(), 60); });
@@ -5905,14 +6134,14 @@ td.g, td.r, td.t { border-left-color: #D5DBE2; } td.g { border-left: 0.9pt solid
     const set = new Set();
     (txs || []).forEach(t => {
       if (!['in', 'out', 'transfer', 'adjust'].includes(t.dir)) return;
-      set.add(t.name + '|' + norm(t.branch));
-      if (t.dir === 'transfer' && !t.backfill) set.add(t.name + '|' + norm(t.destBranch));
+      set.add((t.srcName || t.name) + '|' + norm(t.branch));
+      if (t.dir === 'transfer' && !t.backfill) set.add(this.txDestName(t) + '|' + norm(t.destBranch));
     });
     return set;
   }
   // ยอดยกมา ณ วันเริ่มต้น = คงเหลือปัจจุบัน − ความเคลื่อนไหวตั้งแต่วันนั้น (คำนวณ ไม่บันทึกเป็นรับเข้า)
   carryForward(startISO) {
-    const s = this.state; const out = { total: {}, lots: [] };
+    const s = this.viewState(); const out = { total: {}, lots: [] };
     if (!startISO) return out;
     const norm = (b) => (b || 'main') === 'main' ? 'main' : 'sub';
     const after = s.transactions.filter(t => t.date && t.date >= startISO);
@@ -5960,13 +6189,13 @@ td.g, td.r, td.t { border-left-color: #D5DBE2; } td.g { border-left: 0.9pt solid
       const br = norm(t.branch);
       if (t.dir === 'in') split(t, q).forEach(([l, n]) => add(t.name, br, l, 'in', n));
       else if (t.dir === 'out') split(t, q).forEach(([l, n]) => { add(t.name, br, l, 'out', n); if (isAnamai(t)) add(t.name, br, l, 'anamai', n); });
-      else if (t.dir === 'transfer') split(t, q).forEach(([l, n]) => { const d = norm(t.destBranch); add(t.name, br, l, 'out', n); add(t.name, br, l, 'tf', n); if (t.backfill) return; add(t.name, d, l, 'in', n); add(t.name, d, l, 'tfIn', n); });
+      else if (t.dir === 'transfer') split(t, q).forEach(([l, n]) => { const d = norm(t.destBranch), sn = t.srcName || t.name, dn = this.txDestName(t); add(sn, br, l, 'out', n); add(sn, br, l, 'tf', n); if (t.backfill) return; add(dn, d, l, 'in', n); add(dn, d, l, 'tfIn', n); });
     });
     return m;
   }
   // ข้อมูลรายงานแยกล็อต: รับเข้า / เบิก / คงเหลือ ต่อล็อต ต่อสาขา
   buildLotReport(branchList, txs) {
-    const s = this.state;
+    const s = this.viewState();
     const act = this.lotActivity(txs);
     const selName = s.repItemId ? (s.items.find(i => i.id === s.repItemId) || {}).name : null;
     const asOf = this.repBalanceAsOf();
@@ -6021,7 +6250,7 @@ td.g, td.r, td.t { border-left-color: #D5DBE2; } td.g { border-left: 0.9pt solid
     return end && end < this.todayISO() ? `คงเหลือ ณ ${this.formatThaiDate(end)} เวลา 23.59 น.` : '';
   }
   reportPeriodLabel() {
-    const s = this.state;
+    const s = this.viewState();
     const monthNames = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
     const today = new Date();
     const month = `${monthNames[today.getMonth()]} ${today.getFullYear() + 543}`;
@@ -6046,7 +6275,7 @@ td.g, td.r, td.t { border-left-color: #D5DBE2; } td.g { border-left: 0.9pt solid
     this.setState({ toast });
   }
   exportExcel = () => {
-    const s = this.state;
+    const s = this.viewState();
     if (s.currentBranch === 'all') { this.exportStockSummaryExcel(); return; }
     const br = s.currentBranch;
     const branchLabel = this.brLbl(br);
@@ -6145,7 +6374,7 @@ td.g, td.r, td.t { border-left-color: #D5DBE2; } td.g { border-left: 0.9pt solid
     this.downloadXls(html, `รายงานสต๊อก-ทั้งหมด-${this.todayISO()}.xls`, 'ดาวน์โหลดตารางรายการทั้งหมดแล้ว');
   };
   exportExcelLegacy = () => {
-    const s = this.state;
+    const s = this.viewState();
     if (s.currentBranch === 'all') { this.exportStockSummaryExcel(); return; }
     const branch = s.currentBranch;
     const branchLabel = this.brLbl(branch);
@@ -6313,7 +6542,7 @@ td.g, td.r, td.t { border-left-color: #D5DBE2; } td.g { border-left: 0.9pt solid
   defaultFyYears() { const c = this.fyOf(this.todayISO()); return [c - 2, c - 1, c].filter(y => y >= this.fyMin()); }
   // ข้อมูลตารางปริมาณการใช้รายปีงบ (ใช้ทั้งหน้าจอและ Excel)
   getFyUsage() {
-    const s = this.state;
+    const s = this.viewState();
     const years = (s.fyYears || this.defaultFyYears()).filter(y => y >= this.fyMin()).sort((a, b) => a - b);
     // โรงพยาบาลแยก 3 กลุ่ม: ใช้เอง / อนามัย / PCU (ตัดจ่ายให้ PCU) · รวมทุกสาขา = การใช้จริง ไม่นับการโอน
     const MAIN_GROUPS = ['mainSelf'];
@@ -6400,7 +6629,7 @@ td.g, td.r, td.t { border-left-color: #D5DBE2; } td.g { border-left: 0.9pt solid
     return list.map((t, i) => ({ t, i })).sort((a, b) => String(b.t.date || '').localeCompare(String(a.t.date || '')) || stamp(b.t) - stamp(a.t) || a.i - b.i).map(x => x.t);
   }
   getReportRows() {
-    const s = this.state;
+    const s = this.viewState();
     return this.sortTxNewest([...s.transactions, ...this.carryTx(s.repStart)]).filter(t => {
       if (s.currentBranch !== 'all') {
         const tb = t.branch || 'main';
@@ -6490,7 +6719,7 @@ td.g, td.r, td.t { border-left-color: #D5DBE2; } td.g { border-left: 0.9pt solid
   // 5.1.11 ยอดคงเหลือแสดงปัดทศนิยม 2 ตำแหน่ง (เช่น 0.086667 → 0.09) → ถ้ากรอกเท่าที่เห็น ให้ถือว่าเบิกที่เหลือทั้งหมด
   snapReq = (qty, total) => (qty > total + 1e-9 && qty - total <= 0.005 + 1e-9) ? total : qty;
   addToDCart = () => {
-    const s = this.state;
+    const s = this.viewState();
     const item = s.items.find(i => i.id === s.dItemId);
     if (!item) { this.setState({ dError: 'กรุณาเลือกรายการที่ต้องการเบิก' }); return; }
     const enteredQty = Number(s.dQty);
@@ -6521,7 +6750,7 @@ td.g, td.r, td.t { border-left-color: #D5DBE2; } td.g { border-left: 0.9pt solid
     const tpl = s.dTemplates.find(t => t.id === id);
     if (!tpl) return;
     const dCart = tpl.items.map(it => {
-      const match = s.items.find(i => i.name === it.name && !i.disabled);
+      const match = s.items.find(i => i.name === it.name && i.branch === 'main' && !i.disabled);
       return { itemId: match ? match.id : '', name: it.name, unit: it.unit, qty: it.qty };
     });
     this.setState({ dCart, toast: `โหลดแม่แบบ "${tpl.name}" แล้ว — ปรับจำนวนได้ก่อนบันทึก` });
@@ -6551,7 +6780,7 @@ td.g, td.r, td.t { border-left-color: #D5DBE2; } td.g { border-left: 0.9pt solid
   closeReportModal = () => this.setState({ reportModalOpen: false });
 
   renderVals() {
-    const s = this.state;
+    const s = this.viewState();
     const DS = window.DesignSystem_c47d05 || {};
     const branchItems = s.currentBranch === 'all' ? s.items : s.items.filter(i => i.branch === s.currentBranch);
     const branchLabel = s.currentBranch === 'main' ? this.brLbl('main') : 'ทั้งหมด (รวม)';
@@ -6802,7 +7031,7 @@ td.g, td.r, td.t { border-left-color: #D5DBE2; } td.g { border-left: 0.9pt solid
     // ประวัติ: รายการล่าสุดอยู่บนสุด (วันที่ใหม่ก่อน แล้วเวลาที่บันทึกใหม่ก่อน)
     const txNewest = this.sortTxNewest(s.transactions);
     const recvNewest = this.sortTxNewest([...s.transactions, ...this.carryTx(this.fyRange().start).filter(t => s.currentBranch === 'all' || t.branch === s.currentBranch)]);
-    const isRecv = (t) => t.dir === 'in' || t.dir === 'carry' || (t.dir === 'transfer' && !t.backfill && t.destBranch === s.currentBranch);
+    const isRecv = (t) => (t.dir === 'in' && (s.currentBranch === 'all' || (t.branch || 'main') === s.currentBranch)) || t.dir === 'carry' || (t.dir === 'transfer' && !t.backfill && t.destBranch === s.currentBranch);
     const cfChip = () => React.createElement('span', { style: { marginLeft: '6px', fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: '#8C1D3A', color: '#fff', whiteSpace: 'nowrap' } }, 'ยอดยกมา');
     const receiveMobileRows = recvNewest.filter(isRecv).slice(0, 8).map((t, i) => {
       const it = s.items.find(x => x.name === t.name && x.lot === t.lot) || {};
@@ -6853,21 +7082,6 @@ td.g, td.r, td.t { border-left-color: #D5DBE2; } td.g { border-left: 0.9pt solid
     const ajNoSuggestions = !!ajSearchQ && ajSuggestions.length === 0;
 
     const tfSourceItems = s.items.filter(i => i.branch === s.tfSourceBranch && !i.disabled);
-    const tfSearchQ = s.tfSearchText.trim().toLowerCase();
-    let tfSuggestions = [];
-    if (tfSearchQ) {
-      tfSuggestions = tfSourceItems
-        .map(i => ({ i, idx: i.name.toLowerCase().indexOf(tfSearchQ) }))
-        .filter(x => x.idx !== -1)
-        .sort((a, b) => a.idx - b.idx || a.i.name.length - b.i.name.length)
-        .filter(({ i }, k, arr) => arr.findIndex(x => x.i.name === i.name) === k)
-        .slice(0, 6)
-        .map(({ i }) => {
-          const totalQty = tfSourceItems.filter(x => x.name === i.name).reduce((sum, x) => sum + x.qty, 0);
-          return { label: `${i.name} (คงเหลือ ${this.formatQtyDual(i, totalQty)}${i.hasSubunit && i.subUnitRatio ? ` · ${i.subUnitRatio} ${i.subUnit}/${i.unit}` : ''})`, onPick: () => this.pickTfExisting(i) };
-        });
-    }
-    const tfNoSuggestions = !!tfSearchQ && tfSuggestions.length === 0;
     const tfSelected = s.items.find(i => i.id === s.tfItemId);
     const tfSelectedInfo = tfSelected ? this.formatQtyDual(tfSelected, this.round2(s.items.filter(i => i.name === tfSelected.name && i.branch === tfSelected.branch && !i.disabled).reduce((a, i) => a + (Number(i.qty) || 0), 0))) : '';
     const buildNameFieldLabel = (base) => React.createElement('span', null, base + ' ', React.createElement('span', { style: { color: 'var(--text-muted)', fontWeight: 400, opacity: 0.75 } }, '(พิมพ์อังกฤษก่อน)'));
@@ -7089,8 +7303,8 @@ td.g, td.r, td.t { border-left-color: #D5DBE2; } td.g { border-left: 0.9pt solid
     const alertSplitCols = s.isMobile ? '1fr' : 'minmax(140px,200px) minmax(0,1fr) minmax(0,1fr)';
 
     const rFullNameLive = (s.rVariant ? `${s.rName} ${s.rVariant}` : s.rName).trim().replace(/\s+/g, ' ');
-    const rLiveDup = !!rFullNameLive && s.items.some(i => i.name.trim().replace(/\s+/g, ' ').toLowerCase() === rFullNameLive.toLowerCase());
-    const rLiveDupMsg = rLiveDup ? `มีรายการ "${rFullNameLive}" อยู่ในระบบแล้ว — ไม่สามารถบันทึกซ้ำได้` : '';
+    const rLiveDup = !!rFullNameLive && s.items.some(i => i.branch === 'main' && i.name.trim().replace(/\s+/g, ' ').toLowerCase() === rFullNameLive.toLowerCase());
+    const rLiveDupMsg = rLiveDup ? `มี "${rFullNameLive}" ในทะเบียนของสาขานี้แล้ว — ลงซ้ำไม่ได้` : '';
     const normName = (t) => String(t || '').toLowerCase().replace(/[\s\-_.()/]+/g, '');
     const editDist = (a, b) => {
       if (Math.abs(a.length - b.length) > 3) return 99;
@@ -7104,7 +7318,7 @@ td.g, td.r, td.t { border-left-color: #D5DBE2; } td.g { border-left: 0.9pt solid
       const q = normName(rFullNameLive);
       if (rLiveDup || q.length < 3) return [];
       const seen = new Map();
-      s.items.forEach(i => { if (!seen.has(i.name)) seen.set(i.name, i.unit); });
+      s.items.forEach(i => { if (i.branch === 'main' && !seen.has(i.name)) seen.set(i.name, i.unit); });
       const maxDist = q.length <= 5 ? 1 : q.length <= 10 ? 2 : 3;
       return [...seen.entries()]
         .map(([name, unit]) => {
@@ -7122,7 +7336,7 @@ td.g, td.r, td.t { border-left-color: #D5DBE2; } td.g { border-left: 0.9pt solid
     })();
     const headers = {
       list: ['รายการเวชภัณฑ์และเครื่องมือทั้งหมด', 'ภาพรวมสต็อกประจำวันที่ 26 ส.ค. 2569'],
-      registry: ['ทะเบียนรายการ', 'รายการที่ลงทะเบียนไว้ทั้งหมด รวมรายการที่ยังไม่เคยรับเข้าสต็อก'],
+      registry: ['ทะเบียนรายการ', `ทะเบียนของ${this.brS('main')} · แก้ไขแล้วไม่กระทบสาขาอื่น`],
       receive: ['บันทึกรับเข้า', 'เพิ่มจำนวนสต็อกเวชภัณฑ์หรือเครื่องมือที่รับเข้าคลัง'],
       dispense: ['บันทึก' + ((this.pcuOnly() || s.currentBranch === 'sub') ? 'เบิกใช้' : 'จ่ายออก'), 'บันทึกการเบิกใช้เวชภัณฑ์หรือเครื่องมือ'],
       count: ['ตรวจนับ / ปรับยอด', 'นับของจริงแล้วแก้ยอดคงเหลือให้ตรง'],
@@ -7514,7 +7728,7 @@ td.g, td.r, td.t { border-left-color: #D5DBE2; } td.g { border-left: 0.9pt solid
       isOpsDispense: s.view === 'dispense' && s.opsTab === 0,
       isOpsAdjust: s.view === 'count', isOpsTabs: s.view === 'dispense',
       isOpsTransfer: s.view === 'dispense' && s.currentBranch === 'main' && s.opsTab === 1,
-      eLocRows: (() => { if (!s.editItemId) return []; const it = s.items.find(i => i.id === s.editItemId); if (!it) return []; const rows = ['main', ...this.tfDests().map(b => b.id)];
+      eLocRows: (() => { if (!s.editItemId) return []; const it = s.items.find(i => i.id === s.editItemId); if (!it) return []; const rows = [it.branch];
         return rows.map(b => s.items.find(i => i.name === (s.eOrigName || it.name) && i.branch === b)).filter(Boolean).map(r => ({ label: '📍 ตำแหน่งที่วาง · ' + (this.brLbl(r.branch)) + ' (บันทึกทันที)', value: r.loc || 'ยังไม่ระบุ', onEdit: () => this.cnSetLoc(r) })); })(),
       ...this.cnVals(), ...(s.view === 'report' && s.repTab === 'count' ? { ...this.cnHistVals(), ...this.crVals() } : { crRows: [], crBoxes: [], crFilters: [], crRoundOpts: [], crHasRound: false, crNoRound: false, cnHist: [], cnHistEmpty: true }),
       isOrdersOpen: s.view === 'orders',
@@ -7590,7 +7804,7 @@ td.g, td.r, td.t { border-left-color: #D5DBE2; } td.g { border-left: 0.9pt solid
         'สถานะ', ''],
       registryRows: (() => {
         const byName = new Map();
-        s.items.forEach(it => { if (!byName.has(it.name)) byName.set(it.name, []); byName.get(it.name).push(it); });
+        this.brItems(s).forEach(it => { if (!byName.has(it.name)) byName.set(it.name, []); byName.get(it.name).push(it); });
         return [...byName.entries()]
           .sort(([n1, r1], [n2, r2]) => {
             const isThai = (t) => /^[\u0E00-\u0E7F]/.test(String(t).trim());
@@ -7624,15 +7838,15 @@ td.g, td.r, td.t { border-left-color: #D5DBE2; } td.g { border-left: 0.9pt solid
                 ? React.createElement('span', { style: { color: 'var(--text-muted)', fontSize: '13px', whiteSpace: 'nowrap' } }, 'ยังไม่รับเข้าสต็อก')
                 : React.createElement('span', { style: { color: 'var(--status-success-strong, #1a7f4b)', fontSize: '13px', whiteSpace: 'nowrap' } }, 'มีสต็อกแล้ว'),
               React.createElement('div', { style: { display: 'flex', gap: '10px', alignItems: 'center' } },
-                React.createElement('span', { onClick: () => this.openEdit(rep, true), title: 'แก้ไขข้อมูล (ทุกสาขา)', style: { color: 'var(--brand-primary)', cursor: 'pointer', display: 'inline-flex' } }, React.createElement(window.DesignSystem_c47d05.Icon, { name: 'pencil', size: 16, color: 'var(--brand-primary)' })),
-                React.createElement('span', { onClick: () => this.toggleItemDisabledByName(name), title: allDisabled ? 'เปิดการใช้งาน (ทุกสาขา)' : 'ปิดการใช้งาน (ทุกสาขา)', style: { color: allDisabled ? 'var(--status-success-strong, #1a7f4b)' : 'var(--status-warning-strong)', cursor: 'pointer', display: 'inline-flex' } }, React.createElement(window.DesignSystem_c47d05.Icon, { name: allDisabled ? 'check' : 'log-out', size: 16, color: allDisabled ? 'var(--status-success-strong, #1a7f4b)' : 'var(--status-warning-strong)' })),
-                this.isAdm() && React.createElement('span', { onClick: () => this.deleteItemByName(name), title: 'ลบรายการ (ทุกสาขา)', style: { color: 'var(--status-danger-strong)', cursor: 'pointer', display: 'inline-flex' } }, React.createElement(window.DesignSystem_c47d05.Icon, { name: 'package-x', size: 16, color: 'var(--status-danger-strong)' })),
+                React.createElement('span', { onClick: () => this.openEdit(rep, true), title: 'แก้ไข', style: { color: 'var(--brand-primary)', cursor: 'pointer', display: 'inline-flex' } }, React.createElement(window.DesignSystem_c47d05.Icon, { name: 'pencil', size: 16, color: 'var(--brand-primary)' })),
+                React.createElement('span', { onClick: () => this.toggleItemDisabledByName(name), title: allDisabled ? 'เปิดการใช้งาน' : 'ปิดการใช้งาน', style: { color: allDisabled ? 'var(--status-success-strong, #1a7f4b)' : 'var(--status-warning-strong)', cursor: 'pointer', display: 'inline-flex' } }, React.createElement(window.DesignSystem_c47d05.Icon, { name: allDisabled ? 'check' : 'log-out', size: 16, color: allDisabled ? 'var(--status-success-strong, #1a7f4b)' : 'var(--status-warning-strong)' })),
+                this.isAdm() && React.createElement('span', { onClick: () => this.deleteItemByName(name), title: 'ลบรายการ', style: { color: 'var(--status-danger-strong)', cursor: 'pointer', display: 'inline-flex' } }, React.createElement(window.DesignSystem_c47d05.Icon, { name: 'package-x', size: 16, color: 'var(--status-danger-strong)' })),
               ),
             ];
           });
       })(),
       ...(() => {
-        if (!m || s.view !== 'registry') return { registryMobileRows: [], showRegMobile: false, showRegDesktop: s.items.length > 0 && !(s.regQ || '').trim() };
+        if (!m || s.view !== 'registry') return { registryMobileRows: [], showRegMobile: false, showRegDesktop: this.brItems(s).length > 0 && !(s.regQ || '').trim() };
         const byName = new Map();
         this.regSearchInfo().items.forEach(it => { if (!byName.has(it.name)) byName.set(it.name, []); byName.get(it.name).push(it); });
         const isThai = (t) => /^[\u0E00-\u0E7F]/.test(String(t).trim());
@@ -7665,7 +7879,7 @@ td.g, td.r, td.t { border-left-color: #D5DBE2; } td.g { border-left: 0.9pt solid
       })(),
       regSortLabel: s.regSortKey === 'category' ? 'หมวด ⇅' : (s.regThaiFirst ? 'ก-ฮ ⇅' : 'A-Z ⇅'),
       onRegSortName: this.onRegSortName, onRegSortCategory: this.onRegSortCategory,
-      hasRegistryRows: s.items.length > 0, noRegistryRows: s.items.length === 0,
+      hasRegistryRows: this.brItems(s).length > 0, noRegistryRows: this.brItems(s).length === 0,
       regQ: s.regQ || '', onRegQChange: this.onRegQChange, focusRegSearch: this.focusRegSearch, clearRegQ: this.clearRegQ, regScanRegister: this.regScanRegister,
       clearRegForm: this.clearRegForm, clearReceiveForm: this.clearReceiveForm,
       ...(() => {
@@ -7692,7 +7906,7 @@ td.g, td.r, td.t { border-left-color: #D5DBE2; } td.g { border-left: 0.9pt solid
       eBarcodeChips: (s.eBarcodes || []).map(b => ({ label: b, onRemove: () => this.removeEBarcode(b) })),
       eBarcodeCount: (s.eBarcodes || []).length, eHasBarcodes: (s.eBarcodes || []).length > 0, eNoBarcodes: !(s.eBarcodes || []).length,
       eBarcodeInput: s.eBarcodeInput || '', onEBarcodeInputChange: this.onEBarcodeInputChange, addEBarcode: this.addEBarcode,
-      editDialogTitle: s.eIsRegistry ? 'แก้ไขทะเบียนรายการ (ทุกสาขา)' : 'แก้ไขข้อมูลรายการ',
+      editDialogTitle: s.eIsRegistry ? `แก้ไขทะเบียน · ${this.brLbl(((s.items.find(i => i.id === s.editItemId) || {}).branch) || 'main')}` : 'แก้ไขข้อมูลรายการ',
       listColumns,
       listRows, hasListRows: listRows.length > 0, noListRows: listRows.length === 0,
       listWrapStyle: m && s.listTab !== 0 ? { padding: 0 } : { padding: m ? '4px 12px 16px' : '4px 20px 16px', overflowX: 'auto' },
@@ -7893,7 +8107,7 @@ td.g, td.r, td.t { border-left-color: #D5DBE2; } td.g { border-left: 0.9pt solid
       tfUnitModeLabel: s.tfUnitMode === 'sub' && tfSelected ? tfSelected.subUnit : (tfSelected ? tfSelected.unit : ''),
       nameFieldLabel, tfNameFieldLabel,
       tfSearchText: s.tfSearchText, onTfSearchChange: this.onTfSearchChange, onTfSearchFocus: this.onTfSearchFocus,
-      tfSuggestOpen: s.tfSuggestOpen && (tfSuggestions.length > 0 || tfNoSuggestions), tfSuggestions, tfNoSuggestions,
+      ...this.tfListVals(), ...this.copyVals(),
       tfSelectedInfo, ...this.fefoVals('tf', tfSelected, s.tfQty, s.tfUnitMode, s.tfPreferLotId), tfBarcode: s.tfBarcode || '', onTfBarcodeChange: this.onTfBarcodeChange, focusTfBarcode: this.focusTfBarcode,
       tfLotOptions: tfSelected ? s.items.filter(i => i.name === tfSelected.name && i.branch === tfSelected.branch && i.qty > 0 && !i.disabled)
         .slice().sort((a, b) => (a.expiry ? new Date(a.expiry) : new Date('9999-12-31')) - (b.expiry ? new Date(b.expiry) : new Date('9999-12-31')))
