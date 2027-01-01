@@ -245,7 +245,7 @@
         </div>
         <div style="font-family:var(--font-display);font-weight:700;font-size:13px;line-height:1.4;color:#fff">พัสดุถูกต้องวันนี้<br>ไม่ปวดหัววันข้างหน้า</div>
       </div>
-      <div style="padding:8px 20px 0;text-align:center;font-family:var(--font-numeric);font-size:11px;color:rgba(255,255,255,0.75)">v0.0.06</div>
+      <div style="padding:8px 20px 0;text-align:center;font-family:var(--font-numeric);font-size:11px;color:rgba(255,255,255,0.75)">v0.0.07</div>
     </sc-if>
   </div>
 
@@ -795,7 +795,7 @@
           <div style="background:var(--surface-card);border-radius:16px;box-shadow:var(--shadow-sm);padding:12px 16px 0"><div style="font-size:13px;color:var(--text-muted);margin:2px 0 2px">ช่วยเหลือ</div><div data-more-list="1"><sc-for list="{{ moreHelp }}" as="r" hint-placeholder-count="2"><div onClick="{{ r.onClick }}" style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--border-subtle);cursor:pointer"><span style="{{ r.icoWrap }}"><span style="{{ r.ico }}"></span></span><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-family:var(--font-display);font-size:16px;font-weight:600;color:var(--text-primary)">{{ r.label }}</span><span style="font-size:12.5px;color:var(--text-muted)">{{ r.desc }}</span></div><sc-if value="{{ r.count }}" hint-placeholder-val="{{ 0 }}"><span style="background:#B91C1C;color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;font-family:var(--font-numeric)">{{ r.count }}</span></sc-if><span style="color:var(--text-muted);font-size:22px;line-height:1">›</span></div></sc-for></div></div>
           <div onClick="{{ onSheetRetry }}" style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:var(--text-muted)"><span style="{{ sheetDotStyle }}"></span><span>{{ sheetStripLabel }}</span></div>
           <button type="button" onClick="{{ doLogoutStop }}" style="border:none;border-radius:14px;min-height:48px;background:#F6E3E3;color:#B4232A;font-family:var(--font-display);font-size:15px;font-weight:600;cursor:pointer">ออกจากระบบ</button>
-          <div style="text-align:center;font-size:12px;color:var(--text-muted);font-family:var(--font-numeric)">{{ meName }} · เวอร์ชัน v0.0.06</div>
+          <div style="text-align:center;font-size:12px;color:var(--text-muted);font-family:var(--font-numeric)">{{ meName }} · เวอร์ชัน v0.0.07</div>
         </div>
       </sc-if>
       <sc-if value="{{ isManual }}" hint-placeholder-val="{{ false }}">
@@ -2552,7 +2552,7 @@
       <div onClick="{{ onSheetRetry }}" title="{{ sheetTitle }}" style="{{ sheetStripStyle }}">
         <span style="{{ sheetDotStyle }}"></span>
         <span>{{ sheetStripLabel }}</span>
-        <span style="opacity:0.6;font-family:var(--font-numeric);font-size:11px;font-weight:500">v0.0.06</span>
+        <span style="opacity:0.6;font-family:var(--font-numeric);font-size:11px;font-weight:500">v0.0.07</span>
         <button type="button" onClick="{{ doLogoutStop }}" style="border:none;background:transparent;font-family:inherit;font-size:12px;font-weight:700;color:var(--brand-primary);padding:4px 6px;cursor:pointer;text-decoration:underline">ออกจากระบบ</button>
       </div>
     </sc-if>
@@ -7914,7 +7914,7 @@ td.g, td.r, td.t { border-left-color: #D5DBE2; } td.g { border-left: 0.9pt solid
       rootStyle: { display: 'flex', flexDirection: m ? 'column' : 'row', height: '100dvh', background: 'var(--surface-page)', fontFamily: 'var(--font-body)', ...this.themeVars() },
       sidebarStyle: m
         ? { order: 2, width: '100%', background: s.currentBranch === 'sub' ? 'linear-gradient(180deg,var(--branch-main) 0%,var(--branch-main-hover) 100%)' : s.currentBranch === 'all' ? 'linear-gradient(180deg,var(--branch-all) 0%,var(--branch-all-hover) 100%)' : 'linear-gradient(180deg,var(--brand-primary) 0%,var(--brand-primary-hover) 100%)', color: '#fff', display: 'flex', flexDirection: 'row', padding: '6px 4px calc(6px + env(safe-area-inset-bottom))', flexShrink: 0, justifyContent: 'space-around' }
-        : { width: '240px', background: s.currentBranch === 'sub' ? 'linear-gradient(180deg,var(--branch-main) 0%,var(--branch-main-hover) 100%)' : s.currentBranch === 'all' ? 'linear-gradient(180deg,var(--branch-all) 0%,var(--branch-all-hover) 100%)' : 'linear-gradient(180deg,var(--brand-primary) 0%,var(--brand-primary-hover) 100%)', color: '#fff', display: 'flex', flexDirection: 'column', padding: '24px 0', flexShrink: 0 },
+        : { width: '240px', background: s.currentBranch === 'sub' ? 'linear-gradient(180deg,var(--branch-main) 0%,var(--branch-main-hover) 100%)' : s.currentBranch === 'all' ? 'linear-gradient(180deg,var(--branch-all) 0%,var(--branch-all-hover) 100%)' : 'linear-gradient(180deg,var(--brand-primary) 0%,var(--brand-primary-hover) 100%)', color: '#fff', display: 'flex', flexDirection: 'column', padding: '24px 0', flexShrink: 0, boxSizing: 'border-box', height: '100%', overflowX: 'hidden', overflowY: 'auto', overscrollBehavior: 'contain', scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.35) transparent' }, // จอเตี้ย → เลื่อนเมนูในแถบเอง พื้นสีเต็มถึงขอบล่างเสมอ
       brandStyle: { display: m ? 'none' : 'flex', alignItems: 'center', gap: '10px', padding: '0 24px 24px', borderBottom: '1px solid rgba(255,255,255,0.2)', marginBottom: '16px', color: '#fff' },
       navStyle: m ? { display: 'flex', flexDirection: 'row', gap: '2px', width: '100%', minWidth: 0 } : { display: 'flex', flexDirection: 'column', gap: '2px', padding: '0 12px' },
       showSidebarFooter: !m,
